@@ -1,0 +1,2521 @@
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">
+<Meta name="ExplicitAutoJoints">true</Meta>
+<Item class="Workspace" referent="RBX2"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">false</bool></Properties><Item class="Part" referent="RBX0"><Properties><string name="Name">Baseplate</string><bool name="Anchored">true</bool><CoordinateFrame name="CFrame"><X>0</X><Y>-3</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>2048</X><Y>4</Y><Z>2048</Z></Vector3><Color3uint8 name="Color3uint8">4283993168</Color3uint8><token name="Material">1280</token></Properties></Item>
+<Item class="SpawnLocation" referent="RBX1"><Properties><string name="Name">SpawnLobby</string><bool name="Anchored">true</bool><CoordinateFrame name="CFrame"><X>-120</X><Y>-0.5</Y><Z>120</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>12</X><Y>1</Y><Z>12</Z></Vector3><Color3uint8 name="Color3uint8">4286085250</Color3uint8><token name="Material">272</token><bool name="Neutral">true</bool><int name="Duration">0</int></Properties></Item>
+</Item>
+<Item class="Lighting" referent="RBX8"><Properties><string name="Name">Lighting</string><float name="Brightness">3</float><double name="ClockTime">14.5</double><Color3uint8 name="Ambient">4285427832</Color3uint8><Color3uint8 name="OutdoorAmbient">4286744470</Color3uint8><float name="EnvironmentDiffuseScale">0.5</float><float name="EnvironmentSpecularScale">0.5</float><float name="ExposureCompensation">0</float></Properties><Item class="Sky" referent="RBX3"><Properties><string name="Name">Sky</string></Properties></Item>
+<Item class="Atmosphere" referent="RBX4"><Properties><string name="Name">Atmosphere</string><float name="Density">0.28</float><float name="Offset">0.25</float><float name="Haze">1.2</float><float name="Glare">0.2</float></Properties></Item>
+<Item class="BloomEffect" referent="RBX5"><Properties><string name="Name">Bloom</string><float name="Intensity">0.25</float><float name="Size">24</float><float name="Threshold">1.8</float></Properties></Item>
+<Item class="ColorCorrectionEffect" referent="RBX6"><Properties><string name="Name">ColorCorrection</string><float name="Brightness">0.02</float><float name="Contrast">0.08</float><float name="Saturation">0.15</float></Properties></Item>
+<Item class="SunRaysEffect" referent="RBX7"><Properties><string name="Name">SunRays</string><float name="Intensity">0.05</float><float name="Spread">0.6</float></Properties></Item>
+</Item>
+<Item class="ReplicatedStorage" referent="RBX18"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="RBX16"><Properties><string name="Name">Modules</string></Properties><Item class="ModuleScript" referent="RBX15"><Properties><string name="Name">Config</string><ProtectedString name="Source"><![CDATA[-- Configuracao compartilhada (cliente + servidor)
+local C = {}
+
+local function P(id, name, cat, icon, r, g, b, shape, cost, price, unlock, fridge)
+	return {id = id, name = name, cat = cat, icon = icon, color = Color3.fromRGB(r, g, b), shape = shape,
+		cost = cost, price = price, unlock = unlock, fridge = fridge or false}
+end
+
+C.Cats = {"Frutas", "Verduras", "Padaria", "Mercearia", "Doces", "Bebidas", "Laticinios", "Carnes", "Limpeza"}
+C.CatIcons = {Frutas = "🍎", Verduras = "🥬", Padaria = "🍞", Mercearia = "🍚", Doces = "🍫", Bebidas = "🥤", Laticinios = "🧀", Carnes = "🥩", Limpeza = "🧼"}
+
+C.Products = {
+	P("maca", "Maçã", "Frutas", "🍎", 220, 40, 40, "Ball", 3, 6, 0),
+	P("banana", "Banana", "Frutas", "🍌", 245, 205, 60, "Block", 3, 6, 0),
+	P("laranja", "Laranja", "Frutas", "🍊", 240, 140, 30, "Ball", 4, 8, 150),
+	P("uva", "Uva", "Frutas", "🍇", 120, 60, 160, "Ball", 6, 12, 400),
+	P("melancia", "Melancia", "Frutas", "🍉", 60, 150, 70, "Ball", 9, 18, 900),
+	P("tomate", "Tomate", "Verduras", "🍅", 210, 50, 45, "Ball", 3, 6, 100),
+	P("alface", "Alface", "Verduras", "🥬", 110, 190, 80, "Ball", 3, 7, 250),
+	P("cenoura", "Cenoura", "Verduras", "🥕", 240, 130, 40, "Block", 3, 7, 300),
+	P("pao", "Pão Francês", "Padaria", "🍞", 215, 165, 95, "Block", 2, 5, 0),
+	P("croissant", "Croissant", "Padaria", "🥐", 225, 170, 80, "Block", 5, 11, 450),
+	P("bolo", "Bolo", "Padaria", "🍰", 245, 200, 215, "Block", 12, 26, 1500),
+	P("arroz", "Arroz", "Mercearia", "🍚", 235, 235, 225, "Block", 6, 12, 0),
+	P("feijao", "Feijão", "Mercearia", "🫘", 120, 70, 45, "Block", 6, 13, 200),
+	P("macarrao", "Macarrão", "Mercearia", "🍝", 240, 215, 120, "Block", 4, 9, 350),
+	P("ovos", "Ovos", "Mercearia", "🥚", 245, 235, 210, "Ball", 6, 13, 500),
+	P("cafe", "Café", "Mercearia", "☕", 90, 55, 40, "Block", 10, 22, 1100),
+	P("azeite", "Azeite", "Mercearia", "🫒", 130, 150, 50, "Cylinder", 18, 38, 2000),
+	P("chocolate", "Chocolate", "Doces", "🍫", 100, 60, 45, "Block", 4, 9, 0),
+	P("biscoito", "Biscoito", "Doces", "🍪", 205, 150, 85, "Block", 3, 7, 120),
+	P("pirulito", "Pirulito", "Doces", "🍭", 235, 80, 150, "Ball", 2, 5, 200),
+	P("donut", "Donut", "Doces", "🍩", 235, 120, 170, "Cylinder", 4, 9, 450),
+	P("agua", "Água", "Bebidas", "💧", 90, 170, 235, "Cylinder", 2, 4, 0, true),
+	P("refri", "Refrigerante", "Bebidas", "🥤", 200, 40, 40, "Cylinder", 3, 7, 0, true),
+	P("suco", "Suco", "Bebidas", "🧃", 245, 160, 40, "Block", 3, 8, 250, true),
+	P("cha", "Chá Gelado", "Bebidas", "🧋", 190, 140, 70, "Cylinder", 4, 9, 600, true),
+	P("leite", "Leite", "Laticinios", "🥛", 245, 245, 245, "Block", 4, 8, 0, true),
+	P("iogurte", "Iogurte", "Laticinios", "🍶", 240, 190, 210, "Cylinder", 3, 7, 350, true),
+	P("queijo", "Queijo", "Laticinios", "🧀", 250, 200, 50, "Block", 8, 17, 600, true),
+	P("manteiga", "Manteiga", "Laticinios", "🧈", 250, 230, 130, "Block", 7, 15, 800, true),
+	P("sorvete", "Sorvete", "Doces", "🍦", 250, 225, 235, "Cylinder", 6, 14, 900, true),
+	P("bife", "Bife", "Carnes", "🥩", 190, 50, 60, "Block", 12, 26, 700, true),
+	P("frango", "Frango", "Carnes", "🍗", 225, 150, 70, "Block", 9, 20, 800, true),
+	P("linguica", "Linguiça", "Carnes", "🌭", 200, 90, 70, "Cylinder", 8, 17, 1000, true),
+	P("peixe", "Peixe", "Carnes", "🐟", 120, 170, 210, "Block", 14, 30, 1600, true),
+	P("sabao", "Sabão em Pó", "Limpeza", "🧼", 120, 190, 240, "Block", 9, 19, 700),
+	P("papel", "Papel Higiênico", "Limpeza", "🧻", 245, 245, 235, "Cylinder", 7, 15, 500),
+	P("detergente", "Detergente", "Limpeza", "🧴", 90, 210, 140, "Cylinder", 3, 7, 400),
+}
+
+C.ById = {}
+for _, p in ipairs(C.Products) do
+	C.ById[p.id] = p
+end
+
+-- Loja
+C.MaxLevel = 5
+C.ExpandCost = {0, 1800, 7500, 25000, 80000}
+function C.Width(level) return 36 + 12 * (level - 1) end
+function C.Cols(level) return 5 + 2 * (level - 1) end
+
+-- Slots de prateleiras (A, B = prateleiras; F = geladeiras)
+C.Rows = {
+	A = {z = -3, stand = -0.4, kind = "shelf"},
+	B = {z = -9, stand = -6.1, kind = "shelf"},
+	F = {z = -14.75, stand = -11.9, kind = "fridge"},
+}
+C.Slots = {}
+C.SlotById = {}
+for _, row in ipairs({"A", "B", "F"}) do
+	for col = 1, 13 do
+		local def = {id = row .. col, row = row, col = col, kind = C.Rows[row].kind,
+			x = 6 + 6 * (col - 1), z = C.Rows[row].z, stand = C.Rows[row].stand}
+		table.insert(C.Slots, def)
+		C.SlotById[def.id] = def
+	end
+end
+C.StartSlots = {"A1", "A2", "F1"}
+
+function C.SlotCost(def, owned)
+	local c = 100 * (1.18 ^ math.max(0, owned - 3))
+	if def.kind == "fridge" then c = c * 1.5 end
+	return math.floor(c / 5 + 0.5) * 5
+end
+C.TierCap = {20, 45, 90}
+C.TierNames = {"Básica", "Reforçada", "Premium"}
+function C.TierCost(kind, tier) -- custo para ir de tier para tier+1
+	local base = ({350, 1400})[tier]
+	if not base then return nil end
+	if kind == "fridge" then base = base * 1.5 end
+	return base
+end
+
+-- Caixas
+C.RegX = {14, 22, 30, 38}
+C.RegCost = {0, 600, 2400, 7000}
+C.RegLevel = {1, 1, 1, 2}
+C.CashierCost = 700
+C.RestockerCost = {900, 3200, 9000}
+
+-- Melhorias
+C.Upgrades = {
+	speed = {name = "Velocidade dos Caixas", icon = "⚡", desc = "Atendimento mais rápido", cost = {250, 800, 2200, 6000, 16000}},
+	marketing = {name = "Marketing", icon = "📣", desc = "Mais clientes chegando", cost = {300, 1000, 3000, 8500, 22000}},
+	storage = {name = "Estoque Maior", icon = "📦", desc = "Mais espaço no estoque", cost = {200, 700, 2000, 5500, 14000}},
+}
+C.StorageCaps = {100, 250, 500, 1000, 2000, 4000}
+function C.StorageCap(lvl) return C.StorageCaps[lvl + 1] end
+function C.ScanTime(lvl) return 2.0 - 0.3 * lvl end
+function C.SpawnInterval(mkt, rep)
+	return (9 - 1.2 * mkt) * (1.5 - rep / 100 * 0.8)
+end
+function C.MaxCustomers(level, mkt) return 3 + level + mkt end
+
+-- Nivel do jogador (por vendas totais)
+function C.PlayerLevel(sales) return 1 + math.floor(math.sqrt(sales / 100)) end
+function C.LevelNeed(level) return (level - 1) ^ 2 * 100 end
+
+function C.Fmt(n)
+	n = math.floor(n + 0.5)
+	local s = tostring(math.abs(n))
+	local out = s:reverse():gsub("(%d%d%d)", "%1."):reverse()
+	if out:sub(1, 1) == "." then out = out:sub(2) end
+	if n < 0 then out = "-" .. out end
+	return "R$ " .. out
+end
+
+function C.Default()
+	local units = {}
+	for _, id in ipairs(C.StartSlots) do
+		units[id] = {tier = 1, product = nil, qty = 0, price = 0}
+	end
+	return {
+		money = 600, sales = 0, served = 0, rep = 50, level = 1, open = true,
+		stock = {maca = 20, banana = 20, agua = 20, refri = 20, pao = 10, chocolate = 10, leite = 10},
+		unlocked = {},
+		units = units,
+		registers = {["1"] = true},
+		cashiers = {},
+		restockers = 0,
+		upg = {speed = 0, marketing = 0, storage = 0},
+	}
+end
+
+function C.IsUnlocked(S, id)
+	local p = C.ById[id]
+	return p ~= nil and (p.unlock == 0 or S.unlocked[id] == true)
+end
+
+return C
+]]></ProtectedString></Properties></Item>
+</Item>
+<Item class="Folder" referent="RBX17"><Properties><string name="Name">Remotes</string></Properties><Item class="RemoteEvent" referent="RBX9"><Properties><string name="Name">State</string></Properties></Item>
+<Item class="RemoteEvent" referent="RBX10"><Properties><string name="Name">Notify</string></Properties></Item>
+<Item class="RemoteEvent" referent="RBX11"><Properties><string name="Name">Popup</string></Properties></Item>
+<Item class="RemoteEvent" referent="RBX12"><Properties><string name="Name">OpenUnit</string></Properties></Item>
+<Item class="RemoteEvent" referent="RBX13"><Properties><string name="Name">OpenWindow</string></Properties></Item>
+<Item class="RemoteFunction" referent="RBX14"><Properties><string name="Name">Action</string></Properties></Item>
+</Item>
+</Item>
+<Item class="ServerScriptService" referent="RBX27"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Folder" referent="RBX26"><Properties><string name="Name">Supermercado</string></Properties><Item class="Script" referent="RBX24"><Properties><string name="Name">Main</string><ProtectedString name="Source"><![CDATA[-- Script principal do servidor: jogadores, lojas, remotes e salvamento
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Modules = script.Parent:WaitForChild("Modules")
+local Config = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChild("Config"))
+local Builder = require(Modules:WaitForChild("Builder"))
+local Store = require(Modules:WaitForChild("Store"))
+local Actions = require(Modules:WaitForChild("Actions"))
+local Data = require(Modules:WaitForChild("Data"))
+
+local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+local RState = Remotes:WaitForChild("State")
+local RNotify = Remotes:WaitForChild("Notify")
+local RPopup = Remotes:WaitForChild("Popup")
+local ROpenUnit = Remotes:WaitForChild("OpenUnit")
+local ROpenWindow = Remotes:WaitForChild("OpenWindow")
+local RAction = Remotes:WaitForChild("Action")
+
+local plots = {} -- [player] = plot
+local usedIndex = {}
+local PLOT_SPACING = 220
+
+local function allocIndex()
+	for i = 1, 200 do
+		if not usedIndex[i] then
+			usedIndex[i] = true
+			return i
+		end
+	end
+	return 200
+end
+
+local function ownerCheck(plot, pl)
+	if pl ~= plot.player then
+		RNotify:FireClient(pl, "Esta loja pertence a outro jogador.", false)
+		return false
+	end
+	return true
+end
+
+local function createPlot(player, S, canSave)
+	local index = allocIndex()
+	local plot = {
+		player = player, S = S, index = index, canSave = canSave,
+		origin = Vector3.new((index - 1) * PLOT_SPACING, 0, 0),
+		alive = true, epoch = 1, customerCount = 0, claimed = {}, dirty = true,
+	}
+	function plot.markDirty() plot.dirty = true end
+	function plot.notify(text, good)
+		if player.Parent then RNotify:FireClient(player, text, good) end
+	end
+	function plot.popup(pos, text)
+		if player.Parent then RPopup:FireClient(player, pos, text) end
+	end
+	plot.handlers = {
+		openUnit = function(pl, id)
+			if ownerCheck(plot, pl) then ROpenUnit:FireClient(pl, id) end
+		end,
+		openWindow = function(pl, tab)
+			if ownerCheck(plot, pl) then ROpenWindow:FireClient(pl, tab) end
+		end,
+		buyUnit = function(pl, id)
+			if not ownerCheck(plot, pl) then return end
+			local ok, msg = Actions.buyUnit(plot, id)
+			plot.notify(msg, ok)
+			plot.markDirty()
+		end,
+		buyRegister = function(pl, i)
+			if not ownerCheck(plot, pl) then return end
+			local ok, msg = Actions.buyRegister(plot, i)
+			plot.notify(msg, ok)
+			plot.markDirty()
+		end,
+		serve = function(pl, i)
+			if not ownerCheck(plot, pl) then return end
+			Actions.serve(plot, i)
+		end,
+	}
+	function plot.rebuild()
+		plot.epoch = plot.epoch + 1
+		plot.customerCount = 0
+		plot.claimed = {}
+		Builder.buildAll(plot)
+		Store.setupStaff(plot)
+		plot.markDirty()
+	end
+	plots[player] = plot
+	Builder.buildAll(plot)
+	Store.setupStaff(plot)
+	Store.startSpawner(plot)
+	return plot
+end
+
+local function savePlot(plot)
+	if plot.canSave then
+		Data.save(plot.player.UserId, plot.S)
+	end
+end
+
+local function onLeaving(player)
+	local plot = plots[player]
+	if not plot then return end
+	plot.alive = false
+	savePlot(plot)
+	plots[player] = nil
+	usedIndex[plot.index] = nil
+	if plot.folder then plot.folder:Destroy() end
+end
+
+local function onPlayer(player)
+	local S, canSave = Data.load(player.UserId)
+	if not player.Parent then return end
+	local plot = createPlot(player, S, canSave)
+	if not player.Parent then
+		onLeaving(player)
+		return
+	end
+	player.RespawnLocation = plot.spawn
+	task.wait(0.5)
+	if player.Parent then
+		player:LoadCharacter()
+		RState:FireClient(player, plot.S)
+		if not canSave then
+			RNotify:FireClient(player, "⚠ Não foi possível carregar seu progresso salvo. Seu progresso não será salvo nesta sessão.", false)
+		end
+	end
+end
+
+Players.PlayerAdded:Connect(function(p) task.spawn(onPlayer, p) end)
+Players.PlayerRemoving:Connect(onLeaving)
+for _, p in ipairs(Players:GetPlayers()) do
+	task.spawn(onPlayer, p)
+end
+
+RAction.OnServerInvoke = function(player, name, a, b)
+	local plot = plots[player]
+	if not plot then return false, "Loja ainda carregando..." end
+	if type(name) ~= "string" then return false, "Ação inválida" end
+	if name == "sync" then
+		plot.markDirty()
+		return true, ""
+	end
+	local fn = Actions[name]
+	if type(fn) ~= "function" or name == "serve" then return false, "Ação inválida" end
+	local ok, res, msg = pcall(fn, plot, a, b)
+	if not ok then
+		warn("[Supermercado] erro em " .. name .. ": " .. tostring(res))
+		return false, "Erro ao executar ação"
+	end
+	plot.markDirty()
+	return res, msg
+end
+
+-- envia estado alterado aos clientes
+task.spawn(function()
+	while true do
+		task.wait(0.2)
+		for player, plot in pairs(plots) do
+			if plot.dirty and player.Parent then
+				plot.dirty = false
+				RState:FireClient(player, plot.S)
+			end
+		end
+	end
+end)
+
+-- salvamento periodico
+task.spawn(function()
+	while true do
+		task.wait(60)
+		for _, plot in pairs(plots) do
+			task.spawn(savePlot, plot)
+		end
+	end
+end)
+
+game:BindToClose(function()
+	if RunService:IsStudio() then return end
+	for _, plot in pairs(plots) do
+		task.spawn(savePlot, plot)
+	end
+	task.wait(3)
+end)
+]]></ProtectedString></Properties></Item>
+<Item class="Folder" referent="RBX25"><Properties><string name="Name">Modules</string></Properties><Item class="ModuleScript" referent="RBX19"><Properties><string name="Name">Npc</string><ProtectedString name="Source"><![CDATA[-- Criacao e movimentacao de NPCs
+local Players = game:GetService("Players")
+local PathfindingService = game:GetService("PathfindingService")
+local PhysicsService = game:GetService("PhysicsService")
+
+local Npc = {}
+
+local GROUP = "NPCs"
+pcall(function()
+	PhysicsService:RegisterCollisionGroup(GROUP)
+end)
+pcall(function()
+	PhysicsService:CollisionGroupSetCollidable(GROUP, GROUP, false)
+end)
+
+local SKIN = {
+	Color3.fromRGB(255, 204, 153), Color3.fromRGB(234, 184, 146), Color3.fromRGB(198, 134, 66),
+	Color3.fromRGB(143, 96, 62), Color3.fromRGB(105, 64, 40), Color3.fromRGB(245, 205, 175),
+}
+local SHIRTS = {
+	Color3.fromRGB(231, 76, 60), Color3.fromRGB(52, 152, 219), Color3.fromRGB(241, 196, 15),
+	Color3.fromRGB(155, 89, 182), Color3.fromRGB(26, 188, 156), Color3.fromRGB(230, 126, 34),
+	Color3.fromRGB(236, 240, 241), Color3.fromRGB(46, 204, 113), Color3.fromRGB(232, 67, 147),
+}
+local PANTS = {
+	Color3.fromRGB(44, 62, 80), Color3.fromRGB(52, 73, 94), Color3.fromRGB(85, 65, 50),
+	Color3.fromRGB(30, 30, 40), Color3.fromRGB(70, 90, 120),
+}
+
+local ANIM_WALK = "rbxassetid://507777826"
+local ANIM_IDLE = "rbxassetid://507766666"
+
+local function setGroup(model)
+	for _, d in ipairs(model:GetDescendants()) do
+		if d:IsA("BasePart") then
+			pcall(function() d.CollisionGroup = GROUP end)
+		end
+	end
+end
+
+local function fallbackModel(shirt, pants, skin)
+	local model = Instance.new("Model")
+	local function part(name, size, color, offset)
+		local p = Instance.new("Part")
+		p.Name = name
+		p.Size = size
+		p.Color = color
+		p.Material = Enum.Material.SmoothPlastic
+		p.CanCollide = false
+		p.Massless = true
+		p.Position = Vector3.new(0, 5, 0) + offset
+		p.TopSurface = Enum.SurfaceType.Smooth
+		p.BottomSurface = Enum.SurfaceType.Smooth
+		p.Parent = model
+		return p
+	end
+	local root = part("HumanoidRootPart", Vector3.new(2, 2, 1), shirt, Vector3.new(0, 0, 0))
+	root.Transparency = 1
+	root.CanCollide = true
+	root.Massless = false
+	local legs = part("Legs", Vector3.new(2, 2, 1), pants, Vector3.new(0, -2, 0))
+	local torso = part("UpperTorso", Vector3.new(2, 2, 1), shirt, Vector3.new(0, 0, 0))
+	local head = part("Head", Vector3.new(1.4, 1.4, 1.4), skin, Vector3.new(0, 1.8, 0))
+	head.Shape = Enum.PartType.Ball
+	for _, p in ipairs({legs, torso, head}) do
+		local w = Instance.new("WeldConstraint")
+		w.Part0 = root
+		w.Part1 = p
+		w.Parent = root
+	end
+	local hum = Instance.new("Humanoid")
+	hum.RigType = Enum.HumanoidRigType.R15
+	hum.HipHeight = 3
+	hum.Parent = model
+	model.PrimaryPart = root
+	return model
+end
+
+-- tipo: "customer" | "cashier" | "restocker"
+function Npc.create(kind)
+	local skin = SKIN[math.random(#SKIN)]
+	local shirt = SHIRTS[math.random(#SHIRTS)]
+	local pants = PANTS[math.random(#PANTS)]
+	if kind == "cashier" then
+		shirt = Color3.fromRGB(46, 160, 90)
+		pants = Color3.fromRGB(35, 45, 60)
+	elseif kind == "restocker" then
+		shirt = Color3.fromRGB(240, 140, 30)
+		pants = Color3.fromRGB(50, 55, 70)
+	end
+	local model
+	local ok = pcall(function()
+		local desc = Instance.new("HumanoidDescription")
+		desc.HeadColor = skin
+		desc.TorsoColor = shirt
+		desc.LeftArmColor = skin
+		desc.RightArmColor = skin
+		desc.LeftLegColor = pants
+		desc.RightLegColor = pants
+		model = Players:CreateHumanoidModelFromDescription(desc, Enum.HumanoidRigType.R15)
+	end)
+	if not ok or not model then
+		model = fallbackModel(shirt, pants, skin)
+	end
+	model.Name = (kind == "customer") and "Cliente" or ((kind == "cashier") and "Caixa" or "Repositor")
+	local hum = model:FindFirstChildOfClass("Humanoid")
+	if hum then
+		hum.WalkSpeed = (kind == "customer") and (10 + math.random() * 3) or 13
+		hum.AutoRotate = true
+		hum.BreakJointsOnDeath = false
+		if kind == "customer" then
+			hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+		else
+			hum.DisplayName = (kind == "cashier") and "Caixa" or "Repositor"
+			hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.Viewer
+			hum.NameDisplayDistance = 30
+		end
+	end
+	setGroup(model)
+	return model
+end
+
+function Npc.startAnimations(model)
+	local hum = model:FindFirstChildOfClass("Humanoid")
+	if not hum then return end
+	local animator = hum:FindFirstChildOfClass("Animator")
+	if not animator then
+		animator = Instance.new("Animator")
+		animator.Parent = hum
+	end
+	local walk, idle
+	pcall(function()
+		local a = Instance.new("Animation")
+		a.AnimationId = ANIM_WALK
+		walk = animator:LoadAnimation(a)
+		walk.Looped = true
+		local b = Instance.new("Animation")
+		b.AnimationId = ANIM_IDLE
+		idle = animator:LoadAnimation(b)
+		idle.Looped = true
+		idle:Play()
+	end)
+	if not walk then return end
+	hum.Running:Connect(function(speed)
+		if speed > 0.5 then
+			if not walk.IsPlaying then walk:Play(0.15) end
+			walk:AdjustSpeed(math.clamp(speed / 12, 0.6, 1.4))
+		else
+			if walk.IsPlaying then walk:Stop(0.2) end
+		end
+	end)
+end
+
+function Npc.spawn(model, position, parent)
+	model.Parent = parent
+	model:PivotTo(CFrame.new(position + Vector3.new(0, 3.2, 0)))
+	local root = model:FindFirstChild("HumanoidRootPart")
+	if root then
+		pcall(function() root:SetNetworkOwner(nil) end)
+	end
+	Npc.startAnimations(model)
+end
+
+local function flatDist(a, b)
+	return Vector3.new(a.X - b.X, 0, a.Z - b.Z).Magnitude
+end
+Npc.flatDist = flatDist
+
+-- Caminha ate o ponto; retorna false se o NPC foi removido
+function Npc.walkTo(model, target, timeout)
+	local hum = model:FindFirstChildOfClass("Humanoid")
+	local root = model:FindFirstChild("HumanoidRootPart")
+	if not hum or not root then return false end
+	timeout = timeout or 30
+	local t0 = os.clock()
+	local waypoints
+	local ok = pcall(function()
+		local path = PathfindingService:CreatePath({AgentRadius = 1.6, AgentHeight = 5, AgentCanJump = false, WaypointSpacing = 5})
+		path:ComputeAsync(root.Position, target)
+		if path.Status == Enum.PathStatus.Success then
+			waypoints = path:GetWaypoints()
+		end
+	end)
+	if not model.Parent then return false end
+	local function moveStep(pos, maxWait)
+		local done = false
+		local conn = hum.MoveToFinished:Connect(function() done = true end)
+		hum:MoveTo(pos)
+		local t1 = os.clock()
+		while not done and model.Parent and os.clock() - t1 < maxWait do
+			if flatDist(root.Position, pos) < 2.2 then break end
+			task.wait(0.1)
+		end
+		conn:Disconnect()
+	end
+	if ok and waypoints then
+		for _, wp in ipairs(waypoints) do
+			if not model.Parent then return false end
+			moveStep(wp.Position, 3)
+			if os.clock() - t0 > timeout then break end
+		end
+	else
+		moveStep(target, 10)
+	end
+	if not model.Parent then return false end
+	if flatDist(root.Position, target) > 4 then
+		model:PivotTo(CFrame.new(target + Vector3.new(0, 3.2, 0)))
+	end
+	return true
+end
+
+function Npc.face(model, point)
+	local root = model:FindFirstChild("HumanoidRootPart")
+	if not root or not model.Parent then return end
+	local p = root.Position
+	local look = Vector3.new(point.X, p.Y, point.Z)
+	if (look - p).Magnitude > 0.1 then
+		model:PivotTo(CFrame.lookAt(p, look))
+	end
+end
+
+return Npc
+]]></ProtectedString></Properties></Item>
+<Item class="ModuleScript" referent="RBX20"><Properties><string name="Name">Builder</string><ProtectedString name="Source"><![CDATA[-- Construcao visual da loja (estrutura, decoracao, prateleiras, caixas)
+local Config = require(game:GetService("ReplicatedStorage").Modules.Config)
+local TweenService = game:GetService("TweenService")
+
+local B = {}
+
+local V3, CF = Vector3.new, CFrame.new
+local function rgb(r, g, b) return Color3.fromRGB(r, g, b) end
+
+-- cria parte; posicao LOCAL da loja (plot.origin somado)
+local function mk(plot, parent, name, size, lpos, color, mat, props)
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Anchored = true
+	p.Size = size
+	p.Position = plot.origin + lpos
+	p.Color = color
+	p.Material = mat or Enum.Material.SmoothPlastic
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	if props then
+		for k, v in pairs(props) do p[k] = v end
+	end
+	p.Parent = parent
+	return p
+end
+B.mk = mk
+
+local function folder(parent, name)
+	local f = Instance.new("Folder")
+	f.Name = name
+	f.Parent = parent
+	return f
+end
+
+local prompt
+local function label(part, face, text, color, bg, font)
+	local sg = Instance.new("SurfaceGui")
+	sg.Face = face
+	sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	sg.PixelsPerStud = 40
+	sg.LightInfluence = 0
+	sg.Parent = part
+	local t = Instance.new("TextLabel")
+	t.Size = UDim2.fromScale(1, 1)
+	t.BackgroundTransparency = bg and 0 or 1
+	if bg then t.BackgroundColor3 = bg end
+	t.Text = text
+	t.TextColor3 = color or rgb(255, 255, 255)
+	t.Font = font or Enum.Font.GothamBlack
+	t.TextScaled = true
+	t.Parent = sg
+	return t
+end
+B.label = label
+
+local function light(part, range, brightness, color)
+	local l = Instance.new("PointLight")
+	l.Range = range
+	l.Brightness = brightness
+	l.Color = color or rgb(255, 244, 225)
+	l.Shadows = false
+	l.Parent = part
+end
+
+local function cylinderX(plot, parent, name, h, d, lpos, color, mat, orient)
+	local p = mk(plot, parent, name, V3(h, d, d), lpos, color, mat, {Shape = Enum.PartType.Cylinder})
+	return p
+end
+
+-- ===== Estrutura da loja =====
+local function buildStructure(plot, root)
+	local S = plot.S
+	local W = Config.Width(S.level)
+	local wall = rgb(246, 242, 232)
+	local accent = rgb(46, 160, 90)
+	local dark = rgb(60, 66, 78)
+	local H = 14
+
+	-- piso base (colisao)
+	mk(plot, root, "PisoBase", V3(W + 2, 1, 33), V3(W / 2, -0.45, 0), rgb(235, 235, 235), Enum.Material.Concrete)
+	-- piso xadrez (decorativo, sem colisao)
+	local tiles = folder(root, "Piso")
+	for tx = 0, W / 4 - 1 do
+		for tz = 0, 7 do
+			local c = ((tx + tz) % 2 == 0) and rgb(244, 244, 240) or rgb(196, 214, 204)
+			mk(plot, tiles, "T", V3(4, 0.1, 4), V3(tx * 4 + 2, 0.1, -16 + tz * 4 + 2), c, Enum.Material.SmoothPlastic,
+				{CanCollide = false, CanQuery = false, CanTouch = false})
+		end
+	end
+	-- corredor central colorido
+	mk(plot, tiles, "Faixa", V3(W - 2, 0.12, 1), V3(W / 2 + 1, 0.11, 3.2), accent, Enum.Material.SmoothPlastic,
+		{CanCollide = false, CanQuery = false, CanTouch = false})
+
+	-- parede dos fundos
+	mk(plot, root, "ParedeFundo", V3(W + 3, H, 1), V3(W / 2, H / 2, -16.5), wall)
+	mk(plot, root, "RodapeFundo", V3(W + 3.2, 2, 1.1), V3(W / 2, 1, -16.5), accent)
+	-- parede direita
+	mk(plot, root, "ParedeDir", V3(1, H, 33), V3(W + 0.5, H / 2, 0), wall)
+	mk(plot, root, "RodapeDir", V3(1.1, 2, 33.2), V3(W + 0.5, 1, 0), accent)
+	-- parede esquerda com passagem para o deposito (z -12..-4)
+	mk(plot, root, "ParedeEsq1", V3(1, H, 4.5), V3(-0.5, H / 2, -14.25), wall)
+	mk(plot, root, "ParedeEsq2", V3(1, H, 20.5), V3(-0.5, H / 2, 6.25), wall)
+	mk(plot, root, "ParedeEsq3", V3(1, 5, 8), V3(-0.5, 11.5, -8), wall)
+	-- frente: porta em x 2..10
+	mk(plot, root, "FrenteEsq", V3(3, H, 1), V3(0.5, H / 2, 16.5), wall)
+	mk(plot, root, "Verga", V3(8, 4, 1), V3(6, 12, 16.5), wall)
+	local fw = W - 10
+	mk(plot, root, "FrenteBase", V3(fw + 1, 3, 1), V3(10 + fw / 2 + 0.5, 1.5, 16.5), wall)
+	mk(plot, root, "FrenteTopo", V3(fw + 1, 3, 1), V3(10 + fw / 2 + 0.5, 12.5, 16.5), wall)
+	mk(plot, root, "VidroFrente", V3(fw, 8, 0.4), V3(10 + fw / 2 + 0.5, 7, 16.5), rgb(170, 220, 245), Enum.Material.Glass,
+		{Transparency = 0.55})
+	-- porta de vidro (decorativa: moldura)
+	mk(plot, root, "MolduraPorta", V3(8.4, 0.6, 1.4), V3(6, 11.6, 16.6), dark)
+	mk(plot, root, "TapeteEntrada", V3(7, 0.12, 4), V3(6, 0.46, 19), rgb(180, 50, 50), Enum.Material.Fabric,
+		{CanCollide = false})
+
+	-- ponto de nascimento do jogador
+	local sp = Instance.new("SpawnLocation")
+	sp.Name = "Spawn"
+	sp.Anchored = true
+	sp.Size = V3(6, 1, 6)
+	sp.Position = plot.origin + V3(6, 0.9, 27)
+	sp.Transparency = 1
+	sp.CanCollide = false
+	sp.Neutral = true
+	sp.Duration = 0
+	sp.Parent = root
+	plot.spawn = sp
+
+	-- placa da loja
+	local sign = mk(plot, root, "Placa", V3(math.min(W - 8, 28), 4.2, 1), V3(10 + (W - 10) / 2, 12.6, 17.3), rgb(30, 130, 80))
+	local owner = plot.player and plot.player.DisplayName or "Meu"
+	label(sign, Enum.NormalId.Back, "🛒 MERCADO " .. string.upper(owner), rgb(255, 255, 255), nil, Enum.Font.GothamBlack)
+	mk(plot, root, "PlacaBorda", V3(math.min(W - 8, 28) + 0.8, 5, 0.6), V3(10 + (W - 10) / 2, 12.6, 17.0), rgb(255, 213, 79), Enum.Material.Neon)
+	-- placa ABERTO/FECHADO
+	local open = mk(plot, root, "PlacaAberto", V3(5, 2, 0.5), V3(13.5, 7.5, 17.1), rgb(30, 30, 30))
+	plot.openLabel = label(open, Enum.NormalId.Back, S.open and "ABERTO" or "FECHADO", S.open and rgb(80, 255, 120) or rgb(255, 80, 80))
+
+	-- vigas e luzes do teto
+	local roof = folder(root, "Teto")
+	for x = 6, W, 12 do
+		mk(plot, roof, "Viga", V3(1, 1, 33), V3(x, H - 0.5, 0), dark, Enum.Material.Metal, {CanCollide = false})
+	end
+	for x = 6, W, 12 do
+		for _, z in ipairs({-8, 4}) do
+			local lp = mk(plot, roof, "Luz", V3(8, 0.4, 1.4), V3(x, H - 1.3, z), rgb(255, 250, 235), Enum.Material.Neon, {CanCollide = false})
+			if (x / 6) % 2 == 1 then light(lp, 36, 0.9) end
+		end
+	end
+	-- colunas
+	for x = 0, W, 12 do
+		mk(plot, root, "Coluna", V3(1.6, H, 1.6), V3(x == 0 and 1 or x, H / 2, 15.2), rgb(225, 222, 212))
+	end
+
+	-- cartazes nas paredes
+	local cartaz = mk(plot, root, "Cartaz1", V3(10, 3.2, 0.3), V3(W / 2, 9.5, -15.9), rgb(255, 213, 79))
+	label(cartaz, Enum.NormalId.Back, "OFERTAS DA SEMANA", rgb(120, 40, 20))
+	local cartaz2 = mk(plot, root, "Cartaz2", V3(8, 3.2, 0.3), V3(W - 8, 9.5, -15.9), rgb(231, 76, 60))
+	label(cartaz2, Enum.NormalId.Back, "FRESQUINHO", rgb(255, 255, 255))
+
+	-- DEPOSITO (x -16..0, z -16..0)
+	mk(plot, root, "DepPiso", V3(17, 1, 17), V3(-8, -0.45, -8), rgb(150, 150, 155), Enum.Material.Concrete)
+	mk(plot, root, "DepFundo", V3(15.5, H - 4, 1), V3(-9.25, (H - 4) / 2, -16.5), rgb(210, 205, 195))
+	mk(plot, root, "DepEsq", V3(1, H - 4, 18), V3(-16.5, (H - 4) / 2, -8), rgb(210, 205, 195))
+	mk(plot, root, "DepFrente", V3(17, H - 4, 1), V3(-8, (H - 4) / 2, 0.5), rgb(210, 205, 195))
+	mk(plot, root, "DepTeto", V3(18, 1, 18), V3(-8, H - 3.5, -8), rgb(90, 90, 100), Enum.Material.Metal)
+	local dl = mk(plot, root, "DepLuz", V3(6, 0.3, 1.2), V3(-8, H - 4.2, -8), rgb(255, 250, 235), Enum.Material.Neon)
+	light(dl, 28, 1.1)
+	local dsign = mk(plot, root, "DepPlaca", V3(8, 2, 0.3), V3(-8, 8.5, -15.9), rgb(240, 140, 30))
+	label(dsign, Enum.NormalId.Back, "ESTOQUE", rgb(255, 255, 255))
+	-- computador (atacado)
+	local desk = mk(plot, root, "Mesa", V3(6, 3, 2.4), V3(-8, 1.5, -14.8), rgb(120, 90, 60), Enum.Material.Wood)
+	local mon = mk(plot, root, "Monitor", V3(3.6, 2.4, 0.3), V3(-8, 4.4, -15), rgb(25, 28, 35))
+	label(mon, Enum.NormalId.Back, "ATACADO\nCOMPRAR", rgb(90, 255, 160), rgb(10, 25, 20))
+	plot.terminal = mon
+	local tp = prompt(mon, "Comprar mercadorias", "Computador de Atacado", 10, 0)
+	tp.Triggered:Connect(function(pl) plot.handlers.openWindow(pl, "atacado") end)
+	mk(plot, root, "Teclado", V3(2.2, 0.15, 0.8), V3(-8, 3.1, -13.9), rgb(50, 55, 65))
+
+	-- bancada de entrega (prompt do estoque)
+	plot.depBench = mk(plot, root, "BancadaDep", V3(4, 3, 3), V3(-6, 1.5, -6), rgb(160, 130, 90), Enum.Material.Wood)
+	mk(plot, root, "BancadaTopo", V3(4.3, 0.25, 3.3), V3(-6, 3.1, -6), rgb(110, 85, 55), Enum.Material.Wood)
+	local bl = mk(plot, root, "BancadaPlaca", V3(3.4, 1, 0.2), V3(-6, 2, -4.4), rgb(240, 140, 30))
+	label(bl, Enum.NormalId.Back, "ESTOQUE", rgb(255, 255, 255))
+	local bp = prompt(plot.depBench, "Ver estoque", "Armazém", 10, 0)
+	bp.Triggered:Connect(function(pl) plot.handlers.openWindow(pl, "estoque") end)
+	-- caixas do estoque (visibilidade pela quantidade guardada)
+	plot.crates = {}
+	local crateFolder = folder(root, "CaixasEstoque")
+	local spots = {}
+	for gx = 0, 1 do
+		for gy = 0, 1 do
+			for gz = 0, 2 do
+				table.insert(spots, V3(-14.3 + gx * 2.8, 0.9 + gy * 1.8, -4.5 - gz * 3))
+			end
+		end
+	end
+	local crateColors = {rgb(190, 140, 80), rgb(175, 125, 70), rgb(205, 155, 95)}
+	for i, pos in ipairs(spots) do
+		local c = mk(plot, crateFolder, "Caixa" .. i, V3(2.5, 1.7, 2.5), pos, crateColors[(i % 3) + 1], Enum.Material.WoodPlanks)
+		table.insert(plot.crates, c)
+	end
+end
+
+-- ===== Exterior =====
+local function buildExterior(plot, root)
+	local W = Config.Width(plot.S.level)
+	local ext = folder(root, "Exterior")
+	-- grama
+	mk(plot, ext, "Grama", V3(W + 70, 1, 150), V3(W / 2 - 8, -0.5, 8), rgb(94, 170, 88), Enum.Material.Grass)
+	-- calcada
+	mk(plot, ext, "Calcada", V3(W + 40, 0.4, 7), V3(W / 2 - 8, 0.2, 20.5), rgb(205, 200, 190), Enum.Material.Concrete)
+	-- estacionamento
+	mk(plot, ext, "Estacionamento", V3(W + 40, 0.3, 22), V3(W / 2 - 8, 0.15, 35), rgb(70, 72, 80), Enum.Material.Asphalt)
+	for i = 0, 5 do
+		mk(plot, ext, "Vaga", V3(0.4, 0.05, 8), V3(i * 12 + 10, 0.33, 36), rgb(250, 250, 250), Enum.Material.SmoothPlastic, {CanCollide = false})
+	end
+	-- rua
+	mk(plot, ext, "Rua", V3(W + 70, 0.3, 14), V3(W / 2 - 8, 0.15, 56), rgb(55, 57, 62), Enum.Material.Asphalt)
+	for i = 0, math.floor((W + 60) / 10) do
+		mk(plot, ext, "Faixa", V3(5, 0.05, 0.6), V3(i * 10 - 30, 0.33, 56), rgb(250, 220, 80), Enum.Material.SmoothPlastic, {CanCollide = false})
+	end
+	-- carros estacionados
+	local carColors = {rgb(200, 50, 50), rgb(50, 110, 200), rgb(235, 235, 235), rgb(60, 60, 65), rgb(230, 190, 40)}
+	for i = 0, 3 do
+		local cx = 16 + i * 12
+		if cx < W + 10 then
+			local car = folder(ext, "Carro")
+			local col = carColors[(i % #carColors) + 1]
+			mk(plot, car, "Corpo", V3(4.4, 1.4, 8), V3(cx, 1.3, 36), col, Enum.Material.SmoothPlastic)
+			mk(plot, car, "Cabine", V3(3.8, 1.3, 4), V3(cx, 2.6, 36.3), rgb(190, 225, 245), Enum.Material.Glass, {Transparency = 0.35})
+			for _, wx in ipairs({-2.2, 2.2}) do
+				for _, wz in ipairs({-2.5, 2.5}) do
+					local w = mk(plot, car, "Roda", V3(0.8, 1.6, 1.6), V3(cx + wx, 0.9, 36 + wz), rgb(25, 25, 28), Enum.Material.SmoothPlastic,
+						{Shape = Enum.PartType.Cylinder, CanCollide = false})
+				end
+			end
+		end
+	end
+	-- arvores, postes e canteiros
+	local function tree(x, z)
+		mk(plot, ext, "Tronco", V3(1.2, 6, 1.2), V3(x, 3, z), rgb(110, 75, 45), Enum.Material.Wood)
+		mk(plot, ext, "Copa", V3(7, 7, 7), V3(x, 8.5, z), rgb(60, 150, 70), Enum.Material.Grass, {Shape = Enum.PartType.Ball})
+	end
+	tree(-20, 22)
+	tree(W + 14, 22)
+	tree(-20, -10)
+	tree(W + 14, -10)
+	tree(W + 14, 40)
+	tree(-20, 40)
+	local function lamp(x, z)
+		mk(plot, ext, "Poste", V3(0.6, 11, 0.6), V3(x, 5.5, z), rgb(50, 55, 65), Enum.Material.Metal)
+		local l = mk(plot, ext, "Lampada", V3(2, 0.8, 2), V3(x, 11.2, z), rgb(255, 245, 200), Enum.Material.Neon)
+		light(l, 22, 0.8)
+	end
+	for x = 0, W + 8, 18 do
+		lamp(x, 23.5)
+	end
+	-- canteiros de flores
+	for i = 0, 2 do
+		local x = 16 + i * 10
+		if x < W - 2 then
+			mk(plot, ext, "Canteiro", V3(6, 1, 2), V3(x, 0.5, 19.2), rgb(150, 110, 80), Enum.Material.Brick)
+			local fcols = {rgb(255, 90, 120), rgb(255, 210, 60), rgb(180, 110, 240)}
+			for k = -2, 2 do
+				mk(plot, ext, "Flor", V3(0.8, 0.8, 0.8), V3(x + k * 1.1, 1.3, 19.2), fcols[(k + 2) % 3 + 1], Enum.Material.SmoothPlastic,
+					{Shape = Enum.PartType.Ball, CanCollide = false})
+			end
+		end
+	end
+	-- carrinhos de compra
+	for i = 0, 2 do
+		mk(plot, ext, "Carrinho", V3(2.2, 2, 3), V3(-1.5 - i * 2.8, 1.5, 19), rgb(170, 175, 185), Enum.Material.Metal, {CanCollide = false})
+	end
+end
+
+-- ===== Prateleiras e geladeiras =====
+local ITEM_COLS, ITEM_ROWS = 4, 3
+
+local function itemPositions(def)
+	-- posicoes locais (relativas ao centro da unidade, frente = +z)
+	local pos = {}
+	local boards = (def.kind == "fridge") and {1.0, 2.7, 4.4} or {1.1, 2.4, 3.7}
+	for r = 1, ITEM_ROWS do
+		for c = 1, ITEM_COLS do
+			table.insert(pos, V3(-1.8 + (c - 1) * 1.2, boards[r] + 0.5, (def.kind == "fridge") and 0.2 or 0.1))
+		end
+	end
+	return pos
+end
+
+local TIER_COLORS = {rgb(235, 235, 232), rgb(80, 150, 230), rgb(250, 200, 60)}
+
+function B.refreshUnit(plot, id)
+	local slot = plot.slots[id]
+	if not slot or not slot.unit then return end
+	local u = plot.S.units[id]
+	if not u then return end
+	local prod = u.product and Config.ById[u.product]
+	local cap = Config.TierCap[u.tier]
+	local visible = 0
+	if prod and u.qty > 0 then
+		visible = math.clamp(math.ceil(u.qty / cap * #slot.items), 1, #slot.items)
+	end
+	for i, it in ipairs(slot.items) do
+		if prod then
+			it.Color = prod.color
+			it.Shape = (prod.shape == "Ball") and Enum.PartType.Ball or ((prod.shape == "Cylinder") and Enum.PartType.Cylinder or Enum.PartType.Block)
+			it.Size = (prod.shape == "Cylinder") and V3(1.1, 0.8, 0.8) or V3(0.9, 0.9, 0.9)
+		end
+		it.Transparency = (i <= visible) and 0 or 1
+	end
+	-- indicador
+	local gui = slot.bill
+	if gui then
+		local bgf = gui:FindFirstChild("Fundo")
+		local nameL = bgf.Nome
+		local barBg = bgf.BarraFundo
+		if prod then
+			nameL.Text = prod.icon .. " " .. prod.name .. " • " .. Config.Fmt(u.price)
+			local ratio = math.clamp(u.qty / cap, 0, 1)
+			barBg.Fill.Size = UDim2.fromScale(ratio, 1)
+			barBg.Fill.BackgroundColor3 = (ratio > 0.5) and rgb(80, 210, 110) or ((ratio > 0.2) and rgb(250, 190, 50) or rgb(235, 70, 70))
+			barBg.Txt.Text = u.qty .. "/" .. cap
+		else
+			nameL.Text = "Vazia — toque para configurar"
+			barBg.Fill.Size = UDim2.fromScale(0, 1)
+			barBg.Txt.Text = "0/" .. cap
+		end
+	end
+	if slot.prompt then
+		slot.prompt.ObjectText = (prod and prod.name or "Vazia") .. " • " .. Config.TierNames[u.tier]
+	end
+end
+
+local function makeBillboard(adornee, yoff)
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "Indicador"
+	gui.Size = UDim2.fromOffset(170, 44)
+	gui.StudsOffset = V3(0, yoff, 0)
+	gui.MaxDistance = 45
+	gui.AlwaysOnTop = false
+	gui.Adornee = adornee
+	local bg = Instance.new("Frame")
+	bg.Name = "Fundo"
+	bg.Size = UDim2.fromScale(1, 1)
+	bg.BackgroundColor3 = rgb(24, 28, 38)
+	bg.BackgroundTransparency = 0.15
+	bg.Parent = gui
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 8)
+	corner.Parent = bg
+	local nameL = Instance.new("TextLabel")
+	nameL.Name = "Nome"
+	nameL.Size = UDim2.new(1, -8, 0, 22)
+	nameL.Position = UDim2.fromOffset(4, 2)
+	nameL.BackgroundTransparency = 1
+	nameL.TextColor3 = rgb(255, 255, 255)
+	nameL.Font = Enum.Font.GothamBold
+	nameL.TextScaled = true
+	nameL.Text = ""
+	nameL.Parent = bg
+	local barBg = Instance.new("Frame")
+	barBg.Name = "BarraFundo"
+	barBg.Size = UDim2.new(1, -12, 0, 12)
+	barBg.Position = UDim2.fromOffset(6, 27)
+	barBg.BackgroundColor3 = rgb(60, 66, 80)
+	barBg.BorderSizePixel = 0
+	barBg.Parent = bg
+	local bc = Instance.new("UICorner")
+	bc.CornerRadius = UDim.new(0, 6)
+	bc.Parent = barBg
+	local fill = Instance.new("Frame")
+	fill.Name = "Fill"
+	fill.Size = UDim2.fromScale(0, 1)
+	fill.BackgroundColor3 = rgb(80, 210, 110)
+	fill.BorderSizePixel = 0
+	fill.Parent = barBg
+	local fc = Instance.new("UICorner")
+	fc.CornerRadius = UDim.new(0, 6)
+	fc.Parent = fill
+	local txt = Instance.new("TextLabel")
+	txt.Name = "Txt"
+	txt.Size = UDim2.fromScale(1, 1)
+	txt.BackgroundTransparency = 1
+	txt.TextColor3 = rgb(255, 255, 255)
+	txt.Font = Enum.Font.GothamBold
+	txt.TextSize = 10
+	txt.Text = ""
+	txt.Parent = barBg
+	gui.Parent = adornee
+	return gui
+end
+
+prompt = function(parent, action, object, dist, hold)
+	local pp = Instance.new("ProximityPrompt")
+	pp.ActionText = action
+	pp.ObjectText = object or ""
+	pp.MaxActivationDistance = dist or 10
+	pp.HoldDuration = hold or 0
+	pp.RequiresLineOfSight = false
+	pp.Parent = parent
+	return pp
+end
+B.prompt = prompt
+
+function B.buildSlot(plot, id)
+	local old = plot.slots[id]
+	if old and old.model then old.model:Destroy() end
+	local def = Config.SlotById[id]
+	local S = plot.S
+	local W = Config.Width(S.level)
+	if def.col > Config.Cols(S.level) then
+		plot.slots[id] = nil
+		return
+	end
+	local model = Instance.new("Model")
+	model.Name = "Unidade_" .. id
+	local slot = {model = model, def = def, items = {}}
+	plot.slots[id] = slot
+	local c = V3(def.x, 0, def.z)
+	local u = S.units[id]
+	if not u then
+		-- area vazia a venda
+		local pad = mk(plot, model, "Area", V3(5, 0.2, (def.kind == "fridge") and 2.6 or 2.2), c + V3(0, 0.15, 0), rgb(90, 220, 140), Enum.Material.Neon,
+			{Transparency = 0.55, CanCollide = false})
+		local cost = Config.SlotCost(def, plot.ownedCount)
+		slot.cost = cost
+		local ap = prompt(pad, "Comprar " .. ((def.kind == "fridge") and "geladeira" or "prateleira"), Config.Fmt(cost), 9, 0)
+		slot.prompt = ap
+		ap.Triggered:Connect(function(pl)
+			plot.handlers.buyUnit(pl, id)
+		end)
+		local sg = label(pad, Enum.NormalId.Top, "+", rgb(255, 255, 255))
+		slot.pad = pad
+		model.Parent = plot.folders.Units
+		return
+	end
+
+	local color = TIER_COLORS[u.tier]
+	local body
+	if def.kind == "shelf" then
+		body = mk(plot, model, "Corpo", V3(5, 4.6, 0.4), c + V3(0, 2.3, -0.9), color, Enum.Material.SmoothPlastic)
+		mk(plot, model, "LadoE", V3(0.3, 4.6, 2), c + V3(-2.5, 2.3, 0), color)
+		mk(plot, model, "LadoD", V3(0.3, 4.6, 2), c + V3(2.5, 2.3, 0), color)
+		mk(plot, model, "Base", V3(5, 0.5, 2), c + V3(0, 0.25, 0), rgb(60, 66, 78))
+		for _, y in ipairs({1.1, 2.4, 3.7}) do
+			mk(plot, model, "Tabua", V3(4.7, 0.2, 1.9), c + V3(0, y, 0), rgb(200, 205, 215), Enum.Material.Metal)
+		end
+		mk(plot, model, "Topo", V3(5.2, 0.35, 2.2), c + V3(0, 4.75, 0), color)
+	else
+		body = mk(plot, model, "Corpo", V3(5.2, 6.4, 0.5), c + V3(0, 3.2, -1.0), rgb(236, 240, 244), Enum.Material.Metal)
+		mk(plot, model, "LadoE", V3(0.3, 6.4, 2.5), c + V3(-2.6, 3.2, 0), rgb(236, 240, 244), Enum.Material.Metal)
+		mk(plot, model, "LadoD", V3(0.3, 6.4, 2.5), c + V3(2.6, 3.2, 0), rgb(236, 240, 244), Enum.Material.Metal)
+		mk(plot, model, "Base", V3(5.2, 0.6, 2.5), c + V3(0, 0.3, 0), color, Enum.Material.Metal)
+		mk(plot, model, "Topo", V3(5.2, 0.7, 2.5), c + V3(0, 6.45, 0), color, Enum.Material.Metal)
+		for _, y in ipairs({1.0, 2.7, 4.4}) do
+			mk(plot, model, "Tabua", V3(4.9, 0.15, 2.2), c + V3(0, y, 0), rgb(190, 215, 235), Enum.Material.Glass, {Transparency = 0.25})
+		end
+		mk(plot, model, "Vidro", V3(4.9, 5.6, 0.15), c + V3(0, 3.4, 1.2), rgb(170, 220, 245), Enum.Material.Glass, {Transparency = 0.7, CanCollide = false})
+		local led = mk(plot, model, "LED", V3(4.6, 0.2, 0.3), c + V3(0, 6.0, 1.0), rgb(180, 235, 255), Enum.Material.Neon, {CanCollide = false})
+	end
+	slot.unit = body
+	-- itens
+	for _, lp in ipairs(itemPositions(def)) do
+		local it = mk(plot, model, "Item", V3(0.9, 0.9, 0.9), c + lp, rgb(200, 200, 200), Enum.Material.SmoothPlastic,
+			{Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false})
+		table.insert(slot.items, it)
+	end
+	-- indicador de estoque
+	slot.bill = makeBillboard(body, (def.kind == "fridge") and 5.4 or 4.2)
+	-- prompt de gerenciamento
+	local pp = prompt(body, "Gerenciar", "", 10, 0)
+	slot.prompt = pp
+	pp.Triggered:Connect(function(pl)
+		plot.handlers.openUnit(pl, id)
+	end)
+	slot.stand = V3(def.x, 0, def.stand)
+	model.Parent = plot.folders.Units
+	B.refreshUnit(plot, id)
+end
+
+-- ===== Caixas registradoras =====
+function B.refreshRegister(plot, i)
+	local reg = plot.regs[i]
+	if not reg then return end
+	local S = plot.S
+	if not S.registers[tostring(i)] then return end
+	local first = reg.queue[1]
+	if reg.screen then
+		if first and first.total then
+			reg.screen.Text = Config.Fmt(first.total)
+		else
+			reg.screen.Text = "LIVRE"
+		end
+	end
+	if reg.prompt then
+		reg.prompt.Enabled = (first ~= nil and first.ready == true and not first.served)
+		reg.prompt.HoldDuration = Config.ScanTime(S.upg.speed)
+	end
+	if reg.lamp then
+		reg.lamp.Color = (S.cashiers[tostring(i)]) and rgb(90, 240, 120) or ((#reg.queue > 0) and rgb(255, 200, 60) or rgb(120, 130, 140))
+	end
+end
+
+function B.buildRegister(plot, i)
+	local S = plot.S
+	local old = plot.regs[i]
+	if old and old.model then old.model:Destroy() end
+	local x = Config.RegX[i]
+	local reg = {index = i, queue = {}, x = x}
+	plot.regs[i] = reg
+	local model = Instance.new("Model")
+	model.Name = "Caixa_" .. i
+	reg.model = model
+	local zc = 11
+	if not S.registers[tostring(i)] then
+		-- espaco a venda
+		if Config.RegLevel[i] <= S.level then
+			local pad = mk(plot, model, "Area", V3(6, 0.2, 3), V3(x, 0.15, zc), rgb(90, 220, 140), Enum.Material.Neon, {Transparency = 0.55, CanCollide = false})
+			label(pad, Enum.NormalId.Top, "CAIXA", rgb(255, 255, 255))
+			local pp = prompt(pad, "Comprar caixa", Config.Fmt(Config.RegCost[i]), 9, 0)
+			pp.Triggered:Connect(function(pl) plot.handlers.buyRegister(pl, i) end)
+			model.Parent = plot.folders.Registers
+		else
+			model:Destroy()
+			reg.model = nil
+		end
+		return
+	end
+	mk(plot, model, "Balcao", V3(6, 3, 3), V3(x, 1.5, zc), rgb(236, 238, 242), Enum.Material.SmoothPlastic)
+	mk(plot, model, "BalcaoTopo", V3(6.3, 0.3, 3.3), V3(x, 3.1, zc), rgb(60, 66, 78), Enum.Material.Metal)
+	mk(plot, model, "BalcaoFaixa", V3(6.05, 0.6, 3.05), V3(x, 0.6, zc), rgb(46, 160, 90))
+	-- esteira
+	mk(plot, model, "Esteira", V3(3, 0.2, 1.8), V3(x - 1.2, 3.35, zc - 0.3), rgb(40, 42, 48), Enum.Material.SmoothPlastic, {CanCollide = false})
+	-- terminal
+	local term = mk(plot, model, "Terminal", V3(2, 1.3, 0.5), V3(x + 1.8, 4.1, zc + 0.5), rgb(30, 34, 42))
+	local scr = mk(plot, model, "Tela", V3(1.8, 0.9, 0.1), V3(x + 1.8, 4.2, zc + 0.2), rgb(15, 25, 20), Enum.Material.Neon)
+	reg.screen = label(scr, Enum.NormalId.Front, "LIVRE", rgb(110, 255, 160), rgb(10, 25, 20), Enum.Font.Code)
+	reg.lamp = mk(plot, model, "Luz", V3(0.6, 0.6, 0.6), V3(x + 1.8, 5.1, zc + 0.5), rgb(120, 130, 140), Enum.Material.Neon, {Shape = Enum.PartType.Ball, CanCollide = false})
+	local numSign = mk(plot, model, "Numero", V3(2.4, 1.6, 0.3), V3(x, 8.6, zc), rgb(46, 160, 90), Enum.Material.SmoothPlastic)
+	mk(plot, model, "NumeroHaste", V3(0.3, 4.6, 0.3), V3(x, 6.0, zc + 0.0), rgb(60, 66, 78), Enum.Material.Metal)
+	label(numSign, Enum.NormalId.Front, "CAIXA " .. i, rgb(255, 255, 255))
+	label(numSign, Enum.NormalId.Back, "CAIXA " .. i, rgb(255, 255, 255))
+	-- emissor de particulas (venda)
+	local emit = Instance.new("ParticleEmitter")
+	emit.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	emit.Rate = 0
+	emit.Lifetime = NumberRange.new(0.6, 1)
+	emit.Speed = NumberRange.new(6, 10)
+	emit.SpreadAngle = Vector2.new(60, 60)
+	emit.EmissionDirection = Enum.NormalId.Top
+	emit.Color = ColorSequence.new(rgb(255, 230, 90))
+	emit.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.7), NumberSequenceKeypoint.new(1, 0)})
+	emit.LightEmission = 1
+	emit.Parent = reg.lamp
+	reg.emitter = emit
+	-- prompt de atendimento
+	reg.prompt = prompt(term, "Atender cliente", "Caixa " .. i, 9, Config.ScanTime(S.upg.speed))
+	reg.prompt.Enabled = false
+	reg.prompt.Triggered:Connect(function(pl)
+		plot.handlers.serve(pl, i)
+	end)
+	reg.queuePos = function(k)
+		return plot.origin + V3(x, 0, 7.5 - (k - 1) * 2.5)
+	end
+	reg.staffPos = plot.origin + V3(x, 0, 14.3)
+	model.Parent = plot.folders.Registers
+	B.refreshRegister(plot, i)
+end
+
+function B.refreshCrates(plot)
+	local total = 0
+	for _, q in pairs(plot.S.stock) do total = total + q end
+	local cap = Config.StorageCap(plot.S.upg.storage)
+	local vis = (total > 0) and math.clamp(math.ceil(total / cap * #plot.crates), 1, #plot.crates) or 0
+	for i, c in ipairs(plot.crates) do
+		c.Transparency = (i <= vis) and 0 or 1
+		c.CanCollide = (i <= vis)
+	end
+end
+
+function B.refreshSign(plot)
+	if plot.openLabel then
+		plot.openLabel.Text = plot.S.open and "ABERTO" or "FECHADO"
+		plot.openLabel.TextColor3 = plot.S.open and rgb(80, 255, 120) or rgb(255, 80, 80)
+	end
+end
+
+-- constroi tudo
+function B.buildAll(plot)
+	if plot.folder then plot.folder:Destroy() end
+	local root = Instance.new("Folder")
+	root.Name = "Loja_" .. (plot.player and plot.player.Name or "x")
+	plot.folder = root
+	plot.folders = {
+		Structure = folder(root, "Estrutura"),
+		Units = folder(root, "Prateleiras"),
+		Registers = folder(root, "Caixas"),
+		Npcs = folder(root, "NPCs"),
+	}
+	plot.slots = {}
+	plot.regs = {}
+	plot.ownedCount = 0
+	for _ in pairs(plot.S.units) do plot.ownedCount = plot.ownedCount + 1 end
+	buildStructure(plot, plot.folders.Structure)
+	buildExterior(plot, plot.folders.Structure)
+	for _, def in ipairs(Config.Slots) do
+		B.buildSlot(plot, def.id)
+	end
+	for i = 1, #Config.RegX do
+		B.buildRegister(plot, i)
+	end
+	B.refreshCrates(plot)
+	root.Parent = workspace
+end
+
+return B
+]]></ProtectedString></Properties></Item>
+<Item class="ModuleScript" referent="RBX21"><Properties><string name="Name">Store</string><ProtectedString name="Source"><![CDATA[-- Logica da loja: clientes, caixas, funcionarios
+local Config = require(game:GetService("ReplicatedStorage").Modules.Config)
+local Builder = require(script.Parent.Builder)
+local Npc = require(script.Parent.Npc)
+
+local V3 = Vector3.new
+local Store = {}
+
+local function isAlive(plot, ep, model)
+	return plot.alive and plot.epoch == ep and model and model.Parent ~= nil
+end
+
+function Store.hasStock(plot)
+	for id, u in pairs(plot.S.units) do
+		if u.product and u.qty > 0 and plot.slots[id] then return true end
+	end
+	return false
+end
+
+-- move do estoque para a unidade; retorna quantidade movida
+function Store.restock(plot, id)
+	local S = plot.S
+	local u = S.units[id]
+	if not u or not u.product then return 0 end
+	local cap = Config.TierCap[u.tier]
+	local have = S.stock[u.product] or 0
+	local moved = math.min(cap - u.qty, have)
+	if moved <= 0 then return 0 end
+	u.qty = u.qty + moved
+	S.stock[u.product] = have - moved
+	if S.stock[u.product] <= 0 then S.stock[u.product] = nil end
+	Builder.refreshUnit(plot, id)
+	Builder.refreshCrates(plot)
+	plot.markDirty()
+	return moved
+end
+
+-- ===== Venda =====
+function Store.completeSale(plot, reg, c)
+	if c.served or reg.queue[1] ~= c or not c.ready then return false end
+	local S = plot.S
+	c.served = true
+	table.remove(reg.queue, 1)
+	S.money = S.money + c.total
+	S.sales = S.sales + c.total
+	S.served = S.served + 1
+	S.rep = math.min(100, S.rep + 0.6)
+	local newLevel = Config.PlayerLevel(S.sales)
+	if newLevel > (S.plevel or 1) then
+		S.plevel = newLevel
+		local bonus = 100 * newLevel
+		S.money = S.money + bonus
+		plot.notify("🎉 Nível " .. newLevel .. "! Bônus de " .. Config.Fmt(bonus), true)
+	end
+	if reg.lamp then
+		plot.popup(reg.lamp.Position + V3(0, 2, 0), "+" .. Config.Fmt(c.total))
+	end
+	if reg.emitter then reg.emitter:Emit(14) end
+	for _, other in ipairs(reg.queue) do other.ready = false end
+	Builder.refreshRegister(plot, reg.index)
+	plot.markDirty()
+	return true
+end
+
+-- ===== Cliente =====
+local function pickBasket(plot)
+	local S = plot.S
+	local list = {}
+	for id, u in pairs(S.units) do
+		local slot = plot.slots[id]
+		if slot and slot.stand and u.product and u.qty > 0 then
+			table.insert(list, id)
+		end
+	end
+	for i = #list, 2, -1 do
+		local j = math.random(i)
+		list[i], list[j] = list[j], list[i]
+	end
+	local want = math.random(1, math.min(4, math.max(1, #list)))
+	local result = {}
+	for _, id in ipairs(list) do
+		if #result >= want then break end
+		local u = S.units[id]
+		local prod = Config.ById[u.product]
+		local ratio = u.price / prod.price
+		local chance = math.clamp(1.5 - 0.7 * ratio, 0, 1)
+		if math.random() < chance then table.insert(result, id) end
+	end
+	return result
+end
+
+local function chooseRegister(plot)
+	local best, score
+	for i, reg in pairs(plot.regs) do
+		if plot.S.registers[tostring(i)] and reg.model and reg.screen then
+			local s = #reg.queue - (plot.S.cashiers[tostring(i)] and 0.5 or 0)
+			if #reg.queue < 3 and (not score or s < score) then
+				best, score = reg, s
+			end
+		end
+	end
+	return best
+end
+
+local function customerBody(plot, ep, c, npc)
+	local S = plot.S
+	local entrance = plot.origin + V3(6, 0, 12)
+	local spawnPos = plot.origin + V3(6 + math.random(-3, 3), 0, 44)
+	if not Npc.walkTo(npc, entrance) then return end
+
+	local targets = pickBasket(plot)
+	for _, id in ipairs(targets) do
+		if not isAlive(plot, ep, npc) then return end
+		local slot = plot.slots[id]
+		if slot and slot.stand then
+			if not Npc.walkTo(npc, plot.origin + slot.stand) then return end
+			Npc.face(npc, plot.origin + V3(slot.def.x, 0, slot.def.z))
+			task.wait(0.8 + math.random() * 0.8)
+			local u = S.units[id]
+			if isAlive(plot, ep, npc) and u and u.product and u.qty > 0 then
+				local n = math.min(u.qty, math.random(1, 2))
+				u.qty = u.qty - n
+				c.total = c.total + u.price * n
+				c.items = c.items + n
+				Builder.refreshUnit(plot, id)
+				Builder.refreshCrates(plot)
+				plot.markDirty()
+			end
+		end
+	end
+
+	if c.total <= 0 then
+		S.rep = math.max(0, S.rep - 0.5)
+		plot.markDirty()
+	else
+		-- escolhe caixa
+		local reg
+		for _ = 1, 6 do
+			reg = chooseRegister(plot)
+			if reg then break end
+			Npc.walkTo(npc, plot.origin + V3(6, 0, 6))
+			task.wait(2)
+			if not isAlive(plot, ep, npc) then return end
+		end
+		if not reg then
+			S.rep = math.max(0, S.rep - 3)
+			plot.notify("😠 Um cliente foi embora: filas cheias ou sem caixa!", false)
+		else
+			c.reg = reg
+			table.insert(reg.queue, c)
+			Builder.refreshRegister(plot, reg.index)
+			local patience = 70
+			local t0 = os.clock()
+			while isAlive(plot, ep, npc) and not c.served do
+				local idx = table.find(reg.queue, c)
+				if not idx then break end
+				if c.at ~= idx then
+					c.ready = false
+					Npc.walkTo(npc, reg.queuePos(idx), 15)
+					c.at = idx
+					Npc.face(npc, reg.queuePos(idx) + V3(0, 0, 10))
+					if reg.queue[1] == c then
+						c.ready = true
+						Builder.refreshRegister(plot, reg.index)
+					end
+				end
+				task.wait(0.25)
+				if os.clock() - t0 > patience then break end
+			end
+			if not isAlive(plot, ep, npc) then return end
+			if not c.served then
+				local idx = table.find(reg.queue, c)
+				if idx then table.remove(reg.queue, idx) end
+				for _, other in ipairs(reg.queue) do other.ready = false end
+				Builder.refreshRegister(plot, reg.index)
+				S.rep = math.max(0, S.rep - 4)
+				plot.notify("😠 Um cliente cansou de esperar no caixa!", false)
+				plot.markDirty()
+			end
+		end
+	end
+	if not isAlive(plot, ep, npc) then return end
+	Npc.walkTo(npc, entrance)
+	Npc.walkTo(npc, spawnPos, 20)
+end
+
+function Store.customer(plot)
+	local ep = plot.epoch
+	plot.customerCount = plot.customerCount + 1
+	local npc = Npc.create("customer")
+	local c = {npc = npc, total = 0, items = 0, ready = false, served = false}
+	Npc.spawn(npc, plot.origin + V3(6 + math.random(-3, 3), 0, 44), plot.folders.Npcs)
+	local ok, err = pcall(customerBody, plot, ep, c, npc)
+	if not ok then warn("[Supermercado] erro no cliente: " .. tostring(err)) end
+	if c.reg and not c.served then
+		local idx = table.find(c.reg.queue, c)
+		if idx then
+			table.remove(c.reg.queue, idx)
+			for _, other in ipairs(c.reg.queue) do other.ready = false end
+			Builder.refreshRegister(plot, c.reg.index)
+		end
+	end
+	if plot.epoch == ep then
+		plot.customerCount = math.max(0, plot.customerCount - 1)
+	end
+	if npc then npc:Destroy() end
+end
+
+function Store.startSpawner(plot)
+	task.spawn(function()
+		while plot.alive do
+			local S = plot.S
+			local interval = Config.SpawnInterval(S.upg.marketing, S.rep)
+			task.wait(math.max(1.5, interval * (0.7 + math.random() * 0.6)))
+			if plot.alive and S.open and plot.customerCount < Config.MaxCustomers(S.level, S.upg.marketing) and Store.hasStock(plot) then
+				task.spawn(Store.customer, plot)
+			end
+		end
+	end)
+end
+
+-- ===== Funcionarios =====
+function Store.addCashier(plot, i)
+	local reg = plot.regs[i]
+	if not reg or not reg.staffPos then return end
+	local ep = plot.epoch
+	local npc = Npc.create("cashier")
+	Npc.spawn(npc, reg.staffPos, plot.folders.Npcs)
+	local root = npc:FindFirstChild("HumanoidRootPart")
+	if root then
+		npc:PivotTo(CFrame.lookAt(reg.staffPos + V3(0, 3.2, 0), reg.staffPos + V3(0, 3.2, -10)))
+		root.Anchored = true
+	end
+	Builder.refreshRegister(plot, i)
+	task.spawn(function()
+		while isAlive(plot, ep, npc) do
+			task.wait(Config.ScanTime(plot.S.upg.speed) * 1.3)
+			local first = reg.queue[1]
+			if first and first.ready and not first.served then
+				Store.completeSale(plot, reg, first)
+			end
+		end
+	end)
+end
+
+function Store.addRestocker(plot)
+	local ep = plot.epoch
+	local npc = Npc.create("restocker")
+	local home = plot.origin + V3(-9 + math.random(-2, 2), 0, -9)
+	Npc.spawn(npc, home, plot.folders.Npcs)
+	task.spawn(function()
+		while isAlive(plot, ep, npc) do
+			task.wait(3 + math.random())
+			local S = plot.S
+			local bestId, bestRatio
+			for id, u in pairs(S.units) do
+				local slot = plot.slots[id]
+				if slot and slot.stand and u.product and not plot.claimed[id] and (S.stock[u.product] or 0) > 0 then
+					local ratio = u.qty / Config.TierCap[u.tier]
+					if ratio < 0.6 and (not bestRatio or ratio < bestRatio) then
+						bestId, bestRatio = id, ratio
+					end
+				end
+			end
+			if bestId then
+				plot.claimed[bestId] = true
+				local okRun = pcall(function()
+					if not Npc.walkTo(npc, plot.origin + V3(-5, 0, -9)) then return end
+					task.wait(0.8)
+					local slot = plot.slots[bestId]
+					if not slot or not slot.stand then return end
+					if not Npc.walkTo(npc, plot.origin + slot.stand) then return end
+					Npc.face(npc, plot.origin + V3(slot.def.x, 0, slot.def.z))
+					task.wait(1)
+					if isAlive(plot, ep, npc) then Store.restock(plot, bestId) end
+				end)
+				plot.claimed[bestId] = nil
+				if isAlive(plot, ep, npc) then
+					Npc.walkTo(npc, home)
+				end
+			end
+		end
+	end)
+end
+
+function Store.setupStaff(plot)
+	local S = plot.S
+	for i = 1, #Config.RegX do
+		if S.registers[tostring(i)] and S.cashiers[tostring(i)] then
+			Store.addCashier(plot, i)
+		end
+	end
+	for _ = 1, S.restockers do
+		Store.addRestocker(plot)
+	end
+end
+
+return Store
+]]></ProtectedString></Properties></Item>
+<Item class="ModuleScript" referent="RBX22"><Properties><string name="Name">Actions</string><ProtectedString name="Source"><![CDATA[-- Acoes validadas no servidor
+local Config = require(game:GetService("ReplicatedStorage").Modules.Config)
+local Builder = require(script.Parent.Builder)
+local Store = require(script.Parent.Store)
+
+local A = {}
+
+local function isInt(n, lo, hi)
+	return type(n) == "number" and n == n and n >= lo and n <= hi and math.floor(n) == n
+end
+
+local function used(S)
+	local t = 0
+	for _, q in pairs(S.stock) do t = t + q end
+	return t
+end
+
+local function pay(S, cost)
+	if S.money < cost then return false end
+	S.money = S.money - cost
+	return true
+end
+
+local function slotInfo(plot, id)
+	if type(id) ~= "string" then return nil end
+	local u = plot.S.units[id]
+	local def = Config.SlotById[id]
+	if not u or not def then return nil end
+	return u, def
+end
+
+function A.buyProduct(plot, id, qty)
+	local S = plot.S
+	local p = type(id) == "string" and Config.ById[id]
+	if not p then return false, "Produto inválido" end
+	if not isInt(qty, 1, 500) then return false, "Quantidade inválida" end
+	if not Config.IsUnlocked(S, id) then return false, "Produto bloqueado" end
+	local cap = Config.StorageCap(S.upg.storage)
+	local room = cap - used(S)
+	if room <= 0 then return false, "Estoque cheio! Melhore o estoque." end
+	qty = math.min(qty, room)
+	local cost = p.cost * qty
+	if not pay(S, cost) then return false, "Dinheiro insuficiente" end
+	S.stock[id] = (S.stock[id] or 0) + qty
+	Builder.refreshCrates(plot)
+	return true, "Comprou " .. qty .. "x " .. p.name .. " (" .. Config.Fmt(cost) .. ")"
+end
+
+function A.unlockProduct(plot, id)
+	local S = plot.S
+	local p = type(id) == "string" and Config.ById[id]
+	if not p then return false, "Produto inválido" end
+	if Config.IsUnlocked(S, id) then return false, "Já desbloqueado" end
+	if not pay(S, p.unlock) then return false, "Dinheiro insuficiente" end
+	S.unlocked[id] = true
+	return true, "Desbloqueou " .. p.name .. "!"
+end
+
+local function returnToStock(plot, u)
+	if u.product and u.qty > 0 then
+		plot.S.stock[u.product] = (plot.S.stock[u.product] or 0) + u.qty
+	end
+	u.qty = 0
+end
+
+function A.setUnitProduct(plot, id, pid)
+	local u, def = slotInfo(plot, id)
+	if not u then return false, "Unidade inválida" end
+	local p = type(pid) == "string" and Config.ById[pid]
+	if not p then return false, "Produto inválido" end
+	if not Config.IsUnlocked(plot.S, pid) then return false, "Produto bloqueado" end
+	if p.fridge ~= (def.kind == "fridge") then
+		return false, p.fridge and "Este produto precisa de geladeira" or "Este produto não vai em geladeira"
+	end
+	if u.product == pid then return true, "" end
+	returnToStock(plot, u)
+	u.product = pid
+	u.price = p.price
+	Builder.refreshUnit(plot, id)
+	Builder.refreshCrates(plot)
+	return true, p.name .. " colocado em " .. id
+end
+
+function A.setPrice(plot, id, price)
+	local u = slotInfo(plot, id)
+	if not u or not u.product then return false, "Escolha um produto primeiro" end
+	if not isInt(price, 1, 100000) then return false, "Preço inválido" end
+	local p = Config.ById[u.product]
+	price = math.clamp(price, math.ceil(p.price * 0.4), math.ceil(p.price * 2.5))
+	u.price = price
+	Builder.refreshUnit(plot, id)
+	return true, ""
+end
+
+function A.restock(plot, id)
+	local u = slotInfo(plot, id)
+	if not u or not u.product then return false, "Escolha um produto primeiro" end
+	local moved = Store.restock(plot, id)
+	if moved <= 0 then
+		if u.qty >= Config.TierCap[u.tier] then return false, "Prateleira já está cheia" end
+		return false, "Sem estoque desse produto. Compre no Atacado!"
+	end
+	return true, "Abasteceu +" .. moved
+end
+
+function A.emptyUnit(plot, id)
+	local u = slotInfo(plot, id)
+	if not u or not u.product then return false, "Nada para retirar" end
+	returnToStock(plot, u)
+	Builder.refreshUnit(plot, id)
+	Builder.refreshCrates(plot)
+	return true, "Produtos devolvidos ao estoque"
+end
+
+function A.buyUnit(plot, id)
+	local S = plot.S
+	local def = type(id) == "string" and Config.SlotById[id]
+	if not def then return false, "Área inválida" end
+	if S.units[id] then return false, "Você já tem isso" end
+	if def.col > Config.Cols(S.level) then return false, "Expanda a loja primeiro" end
+	local cost = Config.SlotCost(def, plot.ownedCount)
+	if not pay(S, cost) then return false, "Dinheiro insuficiente (" .. Config.Fmt(cost) .. ")" end
+	S.units[id] = {tier = 1, product = nil, qty = 0, price = 0}
+	plot.ownedCount = plot.ownedCount + 1
+	for sid in pairs(plot.slots) do
+		if sid == id or not S.units[sid] then
+			Builder.buildSlot(plot, sid)
+		end
+	end
+	return true, (def.kind == "fridge" and "Geladeira" or "Prateleira") .. " " .. id .. " comprada!"
+end
+
+function A.buyNext(plot, kind)
+	local S = plot.S
+	if kind ~= "shelf" and kind ~= "fridge" then return false, "Tipo inválido" end
+	local cols = Config.Cols(S.level)
+	for _, def in ipairs(Config.Slots) do
+		if def.kind == kind and def.col <= cols and not S.units[def.id] then
+			return A.buyUnit(plot, def.id)
+		end
+	end
+	return false, "Sem espaço livre. Expanda a loja!"
+end
+
+function A.upgradeUnit(plot, id)
+	local u, def = slotInfo(plot, id)
+	if not u then return false, "Unidade inválida" end
+	local cost = Config.TierCost(def.kind, u.tier)
+	if not cost then return false, "Já está no nível máximo" end
+	if not pay(plot.S, cost) then return false, "Dinheiro insuficiente" end
+	u.tier = u.tier + 1
+	Builder.buildSlot(plot, id)
+	return true, "Melhorada para " .. Config.TierNames[u.tier] .. "!"
+end
+
+function A.expand(plot)
+	local S = plot.S
+	if S.level >= Config.MaxLevel then return false, "A loja já está no tamanho máximo" end
+	local cost = Config.ExpandCost[S.level + 1]
+	if not pay(S, cost) then return false, "Dinheiro insuficiente" end
+	S.level = S.level + 1
+	plot.rebuild()
+	return true, "Loja expandida! Novas áreas liberadas."
+end
+
+function A.buyRegister(plot, i)
+	local S = plot.S
+	if not isInt(i, 1, #Config.RegX) then return false, "Caixa inválido" end
+	if S.registers[tostring(i)] then return false, "Você já tem este caixa" end
+	if Config.RegLevel[i] > S.level then return false, "Expanda a loja para liberar" end
+	if not pay(S, Config.RegCost[i]) then return false, "Dinheiro insuficiente" end
+	S.registers[tostring(i)] = true
+	Builder.buildRegister(plot, i)
+	return true, "Caixa " .. i .. " instalado!"
+end
+
+function A.hireCashier(plot, i)
+	local S = plot.S
+	if not isInt(i, 1, #Config.RegX) or not S.registers[tostring(i)] then return false, "Caixa inválido" end
+	if S.cashiers[tostring(i)] then return false, "Já tem funcionário neste caixa" end
+	if not pay(S, Config.CashierCost) then return false, "Dinheiro insuficiente" end
+	S.cashiers[tostring(i)] = true
+	Store.addCashier(plot, i)
+	return true, "Operador de caixa contratado!"
+end
+
+function A.hireRestocker(plot)
+	local S = plot.S
+	local cost = Config.RestockerCost[S.restockers + 1]
+	if not cost then return false, "Máximo de repositores" end
+	if not pay(S, cost) then return false, "Dinheiro insuficiente" end
+	S.restockers = S.restockers + 1
+	Store.addRestocker(plot)
+	return true, "Repositor contratado!"
+end
+
+function A.buyUpgrade(plot, kind)
+	local S = plot.S
+	local def = type(kind) == "string" and Config.Upgrades[kind]
+	if not def then return false, "Melhoria inválida" end
+	local lvl = S.upg[kind]
+	local cost = def.cost[lvl + 1]
+	if not cost then return false, "Nível máximo!" end
+	if not pay(S, cost) then return false, "Dinheiro insuficiente" end
+	S.upg[kind] = lvl + 1
+	if kind == "storage" then Builder.refreshCrates(plot) end
+	if kind == "speed" then
+		for i in pairs(plot.regs) do Builder.refreshRegister(plot, i) end
+	end
+	return true, def.name .. " nível " .. (lvl + 1) .. "!"
+end
+
+function A.toggleOpen(plot)
+	plot.S.open = not plot.S.open
+	Builder.refreshSign(plot)
+	return true, plot.S.open and "Loja aberta!" or "Loja fechada"
+end
+
+function A.serve(plot, i)
+	local reg = plot.regs[i]
+	if not reg or not plot.S.registers[tostring(i)] then return false, "" end
+	local first = reg.queue[1]
+	if not first then return false, "" end
+	local ok = Store.completeSale(plot, reg, first)
+	return ok, ""
+end
+
+return A
+]]></ProtectedString></Properties></Item>
+<Item class="ModuleScript" referent="RBX23"><Properties><string name="Name">Data</string><ProtectedString name="Source"><![CDATA[-- Salvamento de progresso
+local DataStoreService = game:GetService("DataStoreService")
+local Config = require(game:GetService("ReplicatedStorage").Modules.Config)
+
+local Data = {}
+local store
+pcall(function()
+	store = DataStoreService:GetDataStore("SupermercadoV1")
+end)
+
+local function num(v, default, lo, hi)
+	if type(v) ~= "number" or v ~= v then return default end
+	return math.clamp(v, lo, hi)
+end
+
+local function sanitize(raw)
+	local S = Config.Default()
+	if type(raw) ~= "table" then return S end
+	S.money = num(raw.money, S.money, 0, 1e12)
+	S.sales = num(raw.sales, 0, 0, 1e13)
+	S.served = num(raw.served, 0, 0, 1e9)
+	S.rep = num(raw.rep, 50, 0, 100)
+	S.level = math.floor(num(raw.level, 1, 1, Config.MaxLevel))
+	S.plevel = math.floor(num(raw.plevel, Config.PlayerLevel(S.sales), 1, 1000))
+	S.open = (raw.open ~= false)
+	S.restockers = math.floor(num(raw.restockers, 0, 0, #Config.RestockerCost))
+	if type(raw.upg) == "table" then
+		for k in pairs(S.upg) do
+			S.upg[k] = math.floor(num(raw.upg[k], 0, 0, 5))
+		end
+	end
+	if type(raw.unlocked) == "table" then
+		S.unlocked = {}
+		for id, v in pairs(raw.unlocked) do
+			if Config.ById[id] and v == true then S.unlocked[id] = true end
+		end
+	end
+	if type(raw.stock) == "table" then
+		S.stock = {}
+		for id, q in pairs(raw.stock) do
+			if Config.ById[id] and type(q) == "number" and q > 0 then S.stock[id] = math.floor(q) end
+		end
+	end
+	if type(raw.registers) == "table" then
+		S.registers = {["1"] = true}
+		for k, v in pairs(raw.registers) do
+			local i = tonumber(k)
+			if i and i >= 1 and i <= #Config.RegX and v == true then S.registers[tostring(i)] = true end
+		end
+	end
+	if type(raw.cashiers) == "table" then
+		S.cashiers = {}
+		for k, v in pairs(raw.cashiers) do
+			local i = tonumber(k)
+			if i and S.registers[tostring(i)] and v == true then S.cashiers[tostring(i)] = true end
+		end
+	end
+	if type(raw.units) == "table" then
+		S.units = {}
+		for id, u in pairs(raw.units) do
+			local def = Config.SlotById[id]
+			if def and type(u) == "table" then
+				local tier = math.floor(num(u.tier, 1, 1, 3))
+				local unit = {tier = tier, product = nil, qty = 0, price = 0}
+				local p = Config.ById[u.product]
+				if p and (p.fridge == (def.kind == "fridge")) then
+					unit.product = p.id
+					unit.qty = math.floor(num(u.qty, 0, 0, Config.TierCap[tier]))
+					unit.price = math.floor(num(u.price, p.price, math.ceil(p.price * 0.4), math.ceil(p.price * 2.5)))
+				end
+				S.units[id] = unit
+			end
+		end
+		for _, id in ipairs(Config.StartSlots) do
+			if not S.units[id] then S.units[id] = {tier = 1, product = nil, qty = 0, price = 0} end
+		end
+	end
+	return S
+end
+
+-- retorna estado, podeSalvar
+function Data.load(userId)
+	if not store then return Config.Default(), false end
+	local key = "p_" .. userId
+	for attempt = 1, 3 do
+		local ok, result = pcall(function()
+			return store:GetAsync(key)
+		end)
+		if ok then
+			return sanitize(result), true
+		end
+		if attempt < 3 then task.wait(attempt) end
+	end
+	return Config.Default(), false
+end
+
+function Data.save(userId, S)
+	if not store then return false end
+	local key = "p_" .. userId
+	for attempt = 1, 3 do
+		local ok = pcall(function()
+			store:SetAsync(key, S)
+		end)
+		if ok then return true end
+		if attempt < 3 then task.wait(attempt) end
+	end
+	return false
+end
+
+return Data
+]]></ProtectedString></Properties></Item>
+</Item>
+</Item>
+</Item>
+<Item class="StarterPlayer" referent="RBX32"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX30"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="Folder" referent="RBX29"><Properties><string name="Name">Interface</string></Properties><Item class="LocalScript" referent="RBX28"><Properties><string name="Name">UI</string><ProtectedString name="Source"><![CDATA[-- Interface do jogador (HUD, menus, painel de prateleira, avisos)
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local Debris = game:GetService("Debris")
+
+local Config = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChild("Config"))
+local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local S = nil
+local fmt = Config.Fmt
+
+-- ===== Tema =====
+local T = {
+	bg = Color3.fromRGB(20, 25, 38), panel = Color3.fromRGB(30, 37, 55), row = Color3.fromRGB(42, 51, 75),
+	text = Color3.fromRGB(240, 244, 255), sub = Color3.fromRGB(160, 172, 200),
+	green = Color3.fromRGB(46, 204, 113), yellow = Color3.fromRGB(250, 200, 60), red = Color3.fromRGB(235, 87, 87),
+	blue = Color3.fromRGB(70, 140, 240), gray = Color3.fromRGB(85, 95, 120), dark = Color3.fromRGB(14, 18, 28),
+}
+
+local function new(class, props, parent)
+	local o = Instance.new(class)
+	for k, v in pairs(props) do o[k] = v end
+	if parent then o.Parent = parent end
+	return o
+end
+
+local function corner(o, r)
+	new("UICorner", {CornerRadius = UDim.new(0, r or 8)}, o)
+end
+
+local function stroke(o, color, th, tr)
+	return new("UIStroke", {Color = color or Color3.new(1, 1, 1), Thickness = th or 1.5, Transparency = tr or 0.7,
+		ApplyStrokeMode = Enum.ApplyStrokeMode.Border}, o)
+end
+
+local function text(parent, str, size, color, pos, sz, font, xa)
+	return new("TextLabel", {
+		Text = str, TextSize = size or 16, TextColor3 = color or T.text, Font = font or Enum.Font.GothamMedium,
+		BackgroundTransparency = 1, Position = pos or UDim2.new(), Size = sz or UDim2.fromScale(1, 1),
+		TextXAlignment = xa or Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
+	}, parent)
+end
+
+local holdT = 0
+local function button(parent, str, color, pos, sz, cb, textSize)
+	local b = new("TextButton", {
+		Text = str, TextSize = textSize or 15, Font = Enum.Font.GothamBold, TextColor3 = Color3.new(1, 1, 1),
+		BackgroundColor3 = color or T.green, AutoButtonColor = false, Position = pos or UDim2.new(),
+		Size = sz or UDim2.fromOffset(90, 34), BorderSizePixel = 0,
+	}, parent)
+	corner(b, 8)
+	local sc = new("UIScale", {Scale = 1}, b)
+	local base = b.BackgroundColor3
+	b.MouseEnter:Connect(function()
+		TweenService:Create(b, TweenInfo.new(0.12), {BackgroundColor3 = base:Lerp(Color3.new(1, 1, 1), 0.18)}):Play()
+	end)
+	b.MouseLeave:Connect(function()
+		holdT = 0
+		TweenService:Create(b, TweenInfo.new(0.12), {BackgroundColor3 = base}):Play()
+	end)
+	b.MouseButton1Down:Connect(function()
+		holdT = os.clock()
+		TweenService:Create(sc, TweenInfo.new(0.08), {Scale = 0.94}):Play()
+	end)
+	b.MouseButton1Up:Connect(function()
+		holdT = 0
+		TweenService:Create(sc, TweenInfo.new(0.12, Enum.EasingStyle.Back), {Scale = 1}):Play()
+	end)
+	if cb then b.Activated:Connect(cb) end
+	return b
+end
+
+-- ===== ScreenGui =====
+local gui = new("ScreenGui", {Name = "SupermercadoUI", ResetOnSpawn = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+	DisplayOrder = 5, IgnoreGuiInset = false}, playerGui)
+local root = new("Frame", {BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1)}, gui)
+local uiScale = new("UIScale", {Scale = 1}, root)
+
+local function rescale()
+	local a = gui.AbsoluteSize
+	local s = math.clamp(math.min(a.X / 760, a.Y / 450), 0.55, 1.4)
+	uiScale.Scale = s
+	root.Size = UDim2.fromScale(1 / s, 1 / s)
+end
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(rescale)
+rescale()
+
+local ding = new("Sound", {SoundId = "rbxasset://sounds/electronicpingshort.wav", Volume = 0.4}, gui)
+
+-- ===== Avisos =====
+local toastBox = new("Frame", {BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 10),
+	Size = UDim2.fromOffset(380, 200), ZIndex = 50}, root)
+new("UIListLayout", {Padding = UDim.new(0, 6), HorizontalAlignment = Enum.HorizontalAlignment.Center,
+	SortOrder = Enum.SortOrder.LayoutOrder}, toastBox)
+local toastN = 0
+local function toast(msg, good)
+	if not msg or msg == "" then return end
+	toastN = toastN + 1
+	local f = new("Frame", {Size = UDim2.fromOffset(360, 36), BackgroundColor3 = good and Color3.fromRGB(24, 94, 58) or Color3.fromRGB(110, 36, 40),
+		BackgroundTransparency = 1, LayoutOrder = toastN, ZIndex = 50}, toastBox)
+	corner(f, 10)
+	local st = stroke(f, good and T.green or T.red, 1.5, 1)
+	local l = text(f, msg, 15, T.text, UDim2.fromOffset(10, 0), UDim2.new(1, -20, 1, 0), Enum.Font.GothamBold, Enum.TextXAlignment.Center)
+	l.TextTransparency = 1
+	l.ZIndex = 51
+	TweenService:Create(f, TweenInfo.new(0.2), {BackgroundTransparency = 0.05}):Play()
+	TweenService:Create(l, TweenInfo.new(0.2), {TextTransparency = 0}):Play()
+	TweenService:Create(st, TweenInfo.new(0.2), {Transparency = 0.2}):Play()
+	task.delay(2.8, function()
+		TweenService:Create(f, TweenInfo.new(0.3), {BackgroundTransparency = 1}):Play()
+		TweenService:Create(l, TweenInfo.new(0.3), {TextTransparency = 1}):Play()
+		TweenService:Create(st, TweenInfo.new(0.3), {Transparency = 1}):Play()
+		task.wait(0.35)
+		f:Destroy()
+	end)
+	local kids = {}
+	for _, ch in ipairs(toastBox:GetChildren()) do
+		if ch:IsA("Frame") then table.insert(kids, ch) end
+	end
+	if #kids > 4 then kids[1]:Destroy() end
+end
+
+local function act(name, a, b)
+	local ok, r1, r2 = pcall(function()
+		return Remotes.Action:InvokeServer(name, a, b)
+	end)
+	if not ok then
+		toast("Erro de conexão", false)
+		return false
+	end
+	if r2 and r2 ~= "" then toast(r2, r1) end
+	return r1
+end
+
+-- ===== HUD =====
+local hud = new("Frame", {BackgroundColor3 = T.bg, BackgroundTransparency = 0.15, Position = UDim2.fromOffset(10, 10),
+	Size = UDim2.fromOffset(230, 92)}, root)
+corner(hud, 12)
+stroke(hud, Color3.new(1, 1, 1), 1.5, 0.85)
+local moneyLbl = text(hud, "R$ 0", 28, T.green, UDim2.fromOffset(12, 4), UDim2.new(1, -24, 0, 36), Enum.Font.GothamBlack)
+local lvlLbl = text(hud, "⭐ Nível 1", 14, T.yellow, UDim2.fromOffset(12, 42), UDim2.new(1, -24, 0, 18), Enum.Font.GothamBold)
+local xpBg = new("Frame", {BackgroundColor3 = T.dark, Position = UDim2.fromOffset(12, 62), Size = UDim2.new(1, -24, 0, 8), BorderSizePixel = 0}, hud)
+corner(xpBg, 4)
+local xpFill = new("Frame", {BackgroundColor3 = T.yellow, Size = UDim2.fromScale(0, 1), BorderSizePixel = 0}, xpBg)
+corner(xpFill, 4)
+local repLbl = text(hud, "👍 Reputação 50%", 12, T.sub, UDim2.fromOffset(12, 72), UDim2.new(1, -24, 0, 16), Enum.Font.GothamMedium)
+
+local openBtn = button(root, "ABERTA", T.green, UDim2.fromOffset(250, 10), UDim2.fromOffset(100, 34), function()
+	act("toggleOpen")
+end, 14)
+
+-- ===== Janela principal =====
+local window = new("Frame", {Name = "Janela", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52),
+	Size = UDim2.fromOffset(660, 390), BackgroundColor3 = T.bg, Visible = false, ZIndex = 10, ClipsDescendants = true}, root)
+corner(window, 16)
+stroke(window, Color3.new(1, 1, 1), 2, 0.8)
+local winScale = new("UIScale", {Scale = 1}, window)
+
+local winTitle = text(window, "Atacado", 22, T.text, UDim2.fromOffset(16, 8), UDim2.new(1, -80, 0, 30), Enum.Font.GothamBlack)
+local tabBar = new("Frame", {BackgroundTransparency = 1, Position = UDim2.fromOffset(12, 44), Size = UDim2.new(1, -24, 0, 34)}, window)
+new("UIListLayout", {FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6)}, tabBar)
+local content = new("ScrollingFrame", {BackgroundColor3 = T.panel, Position = UDim2.fromOffset(12, 86), Size = UDim2.new(1, -24, 1, -98),
+	BorderSizePixel = 0, ScrollBarThickness = 5, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
+	ScrollingDirection = Enum.ScrollingDirection.Y}, window)
+corner(content, 12)
+new("UIListLayout", {Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder}, content)
+new("UIPadding", {PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 8), PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 12)}, content)
+
+local TABS = {
+	{id = "atacado", label = "🛒 Atacado"},
+	{id = "estoque", label = "📦 Estoque"},
+	{id = "melhorias", label = "⬆ Melhorias"},
+	{id = "equipe", label = "👥 Equipe"},
+	{id = "loja", label = "🏪 Loja"},
+}
+local tabButtons = {}
+local currentTab = "atacado"
+local order = 0
+local function nextOrder() order = order + 1 return order end
+
+local function rowFrame(h)
+	local f = new("Frame", {Size = UDim2.new(1, 0, 0, h), BackgroundColor3 = T.row, BorderSizePixel = 0, LayoutOrder = nextOrder()}, content)
+	corner(f, 10)
+	return f
+end
+
+local function header(str)
+	local l = text(content, str, 17, T.yellow, nil, UDim2.new(1, 0, 0, 26), Enum.Font.GothamBlack)
+	l.LayoutOrder = nextOrder()
+end
+
+local function bar(parent, pos, sz, ratio, color)
+	local bg = new("Frame", {BackgroundColor3 = T.dark, Position = pos, Size = sz, BorderSizePixel = 0}, parent)
+	corner(bg, 5)
+	local fill = new("Frame", {BackgroundColor3 = color, Size = UDim2.fromScale(math.clamp(ratio, 0, 1), 1), BorderSizePixel = 0}, bg)
+	corner(fill, 5)
+	return bg
+end
+
+local function usedStorage()
+	local t = 0
+	for _, q in pairs(S.stock) do t = t + q end
+	return t
+end
+
+local function moneyColor(cost)
+	return (S.money >= cost) and T.green or T.gray
+end
+
+local tabs = {}
+
+function tabs.atacado()
+	local used, cap = usedStorage(), Config.StorageCap(S.upg.storage)
+	local info = rowFrame(46)
+	text(info, "📦 Armazém: " .. used .. " / " .. cap, 16, T.text, UDim2.fromOffset(12, 4), UDim2.new(1, -24, 0, 20), Enum.Font.GothamBold)
+	bar(info, UDim2.fromOffset(12, 28), UDim2.new(1, -24, 0, 10), used / cap, (used / cap > 0.9) and T.red or T.blue)
+	for _, cat in ipairs(Config.Cats) do
+		header((Config.CatIcons[cat] or "") .. " " .. cat)
+		for _, p in ipairs(Config.Products) do
+			if p.cat == cat then
+				local r = rowFrame(52)
+				text(r, p.icon, 28, T.text, UDim2.fromOffset(8, 0), UDim2.fromOffset(40, 52), Enum.Font.GothamMedium, Enum.TextXAlignment.Center)
+				text(r, p.name .. (p.fridge and "  ❄" or ""), 15, T.text, UDim2.fromOffset(52, 6), UDim2.fromOffset(190, 20), Enum.Font.GothamBold)
+				if Config.IsUnlocked(S, p.id) then
+					text(r, "Custo " .. fmt(p.cost) .. " • Venda ~" .. fmt(p.price) .. " • Tem: " .. (S.stock[p.id] or 0), 11, T.sub,
+						UDim2.fromOffset(52, 28), UDim2.fromOffset(250, 16))
+					local amounts = {1, 10, 50}
+					for i, q in ipairs(amounts) do
+						local cost = p.cost * q
+						button(r, "+" .. q, moneyColor(cost), UDim2.new(1, -(3 - i + 1) * 70 - 6 + 0, 0.5, -17), UDim2.fromOffset(64, 34), function()
+							act("buyProduct", p.id, q)
+						end, 14)
+					end
+				else
+					text(r, "Bloqueado", 11, T.sub, UDim2.fromOffset(52, 28), UDim2.fromOffset(150, 16))
+					button(r, "🔒 " .. fmt(p.unlock), moneyColor(p.unlock), UDim2.new(1, -146, 0.5, -17), UDim2.fromOffset(138, 34), function()
+						act("unlockProduct", p.id)
+					end, 14)
+				end
+			end
+		end
+	end
+end
+
+function tabs.estoque()
+	local used, cap = usedStorage(), Config.StorageCap(S.upg.storage)
+	header("📦 Armazém (" .. used .. "/" .. cap .. ")")
+	local any = false
+	for _, p in ipairs(Config.Products) do
+		local q = S.stock[p.id]
+		if q and q > 0 then
+			any = true
+			local r = rowFrame(38)
+			text(r, p.icon .. "  " .. p.name, 15, T.text, UDim2.fromOffset(12, 0), UDim2.new(0.6, 0, 1, 0), Enum.Font.GothamBold)
+			text(r, "x" .. q, 16, T.yellow, UDim2.new(1, -100, 0, 0), UDim2.fromOffset(88, 38), Enum.Font.GothamBlack, Enum.TextXAlignment.Right)
+		end
+	end
+	if not any then
+		local r = rowFrame(38)
+		text(r, "Estoque vazio — compre no Atacado!", 14, T.sub, UDim2.fromOffset(12, 0), UDim2.new(1, -24, 1, 0))
+	end
+	header("🧺 Prateleiras e geladeiras")
+	local ids = {}
+	for id in pairs(S.units) do table.insert(ids, id) end
+	table.sort(ids, function(a, b)
+		local da, db = Config.SlotById[a], Config.SlotById[b]
+		if da.row ~= db.row then return da.row < db.row end
+		return da.col < db.col
+	end)
+	for _, id in ipairs(ids) do
+		local u = S.units[id]
+		local def = Config.SlotById[id]
+		local p = u.product and Config.ById[u.product]
+		local cap2 = Config.TierCap[u.tier]
+		local r = rowFrame(54)
+		text(r, id, 18, T.yellow, UDim2.fromOffset(10, 0), UDim2.fromOffset(40, 54), Enum.Font.GothamBlack)
+		text(r, p and (p.icon .. " " .. p.name .. " • " .. fmt(u.price)) or "Vazia", 14, T.text, UDim2.fromOffset(52, 6), UDim2.fromOffset(240, 18), Enum.Font.GothamBold)
+		local ratio = u.qty / cap2
+		bar(r, UDim2.fromOffset(52, 32), UDim2.fromOffset(190, 12), ratio, (ratio > 0.5) and T.green or ((ratio > 0.2) and T.yellow or T.red))
+		text(r, u.qty .. "/" .. cap2, 11, T.text, UDim2.fromOffset(250, 29), UDim2.fromOffset(60, 18))
+		button(r, "Abastecer", moneyColor(0), UDim2.new(1, -184, 0.5, -16), UDim2.fromOffset(92, 32), function()
+			act("restock", id)
+		end, 13)
+		button(r, "Editar", T.blue, UDim2.new(1, -86, 0.5, -16), UDim2.fromOffset(78, 32), function()
+			window.Visible = false
+			Remotes:FindFirstChild("OpenUnitLocal"):Fire(id)
+		end, 13)
+	end
+end
+
+function tabs.melhorias()
+	header("🏗 Expansão da loja")
+	local r = rowFrame(62)
+	text(r, "Tamanho " .. S.level .. " / " .. Config.MaxLevel .. "  (" .. Config.Width(S.level) .. " studs)", 16, T.text, UDim2.fromOffset(12, 6), UDim2.new(1, -170, 0, 22), Enum.Font.GothamBold)
+	text(r, "Mais espaço para prateleiras, geladeiras e caixas", 12, T.sub, UDim2.fromOffset(12, 32), UDim2.new(1, -170, 0, 18))
+	if S.level < Config.MaxLevel then
+		local cost = Config.ExpandCost[S.level + 1]
+		button(r, "Expandir " .. fmt(cost), moneyColor(cost), UDim2.new(1, -156, 0.5, -17), UDim2.fromOffset(146, 34), function()
+			act("expand")
+		end, 13)
+	else
+		text(r, "MÁXIMO", 15, T.yellow, UDim2.new(1, -110, 0, 0), UDim2.fromOffset(100, 62), Enum.Font.GothamBlack, Enum.TextXAlignment.Center)
+	end
+
+	header("🧺 Comprar espaço")
+	local r2 = rowFrame(54)
+	local ownedCount = 0
+	for _ in pairs(S.units) do ownedCount = ownedCount + 1 end
+	local nextShelf, nextFridge
+	local cols = Config.Cols(S.level)
+	for _, def in ipairs(Config.Slots) do
+		if def.col <= cols and not S.units[def.id] then
+			if def.kind == "shelf" and not nextShelf then nextShelf = def end
+			if def.kind == "fridge" and not nextFridge then nextFridge = def end
+		end
+	end
+	text(r2, "Ou toque nas áreas verdes dentro da loja", 12, T.sub, UDim2.fromOffset(12, 0), UDim2.new(1, -330, 1, 0))
+	if nextShelf then
+		local c = Config.SlotCost(nextShelf, ownedCount)
+		button(r2, "Prateleira " .. fmt(c), moneyColor(c), UDim2.new(1, -316, 0.5, -17), UDim2.fromOffset(150, 34), function() act("buyNext", "shelf") end, 12)
+	end
+	if nextFridge then
+		local c = Config.SlotCost(nextFridge, ownedCount)
+		button(r2, "Geladeira " .. fmt(c), moneyColor(c), UDim2.new(1, -158, 0.5, -17), UDim2.fromOffset(150, 34), function() act("buyNext", "fridge") end, 12)
+	end
+
+	header("⚙ Melhorias")
+	for _, key in ipairs({"speed", "marketing", "storage"}) do
+		local def = Config.Upgrades[key]
+		local lvl = S.upg[key]
+		local rr = rowFrame(58)
+		text(rr, def.icon .. " " .. def.name .. "  (Nv " .. lvl .. "/5)", 15, T.text, UDim2.fromOffset(12, 6), UDim2.new(1, -170, 0, 20), Enum.Font.GothamBold)
+		text(rr, def.desc, 12, T.sub, UDim2.fromOffset(12, 30), UDim2.new(1, -170, 0, 18))
+		local cost = def.cost[lvl + 1]
+		if cost then
+			button(rr, fmt(cost), moneyColor(cost), UDim2.new(1, -136, 0.5, -17), UDim2.fromOffset(126, 34), function() act("buyUpgrade", key) end, 14)
+		else
+			text(rr, "MÁXIMO", 15, T.yellow, UDim2.new(1, -110, 0, 0), UDim2.fromOffset(100, 58), Enum.Font.GothamBlack, Enum.TextXAlignment.Center)
+		end
+	end
+
+	header("💳 Caixas registradoras")
+	for i = 1, #Config.RegX do
+		local rr = rowFrame(46)
+		text(rr, "Caixa " .. i, 15, T.text, UDim2.fromOffset(12, 0), UDim2.new(0.5, 0, 1, 0), Enum.Font.GothamBold)
+		if S.registers[tostring(i)] then
+			text(rr, "✔ Instalado", 14, T.green, UDim2.new(1, -140, 0, 0), UDim2.fromOffset(130, 46), Enum.Font.GothamBold, Enum.TextXAlignment.Right)
+		elseif Config.RegLevel[i] > S.level then
+			text(rr, "🔒 Expanda a loja", 13, T.sub, UDim2.new(1, -160, 0, 0), UDim2.fromOffset(150, 46), Enum.Font.GothamMedium, Enum.TextXAlignment.Right)
+		else
+			local c = Config.RegCost[i]
+			button(rr, "Comprar " .. fmt(c), moneyColor(c), UDim2.new(1, -156, 0.5, -17), UDim2.fromOffset(146, 34), function() act("buyRegister", i) end, 13)
+		end
+	end
+end
+
+function tabs.equipe()
+	header("💳 Operadores de caixa")
+	local n = 0
+	for i = 1, #Config.RegX do
+		if S.registers[tostring(i)] then
+			n = n + 1
+			local rr = rowFrame(54)
+			text(rr, "Caixa " .. i, 15, T.text, UDim2.fromOffset(12, 6), UDim2.new(0.5, 0, 0, 20), Enum.Font.GothamBold)
+			text(rr, "Atende clientes automaticamente", 12, T.sub, UDim2.fromOffset(12, 30), UDim2.new(0.6, 0, 0, 18))
+			if S.cashiers[tostring(i)] then
+				text(rr, "✔ Contratado", 14, T.green, UDim2.new(1, -150, 0, 0), UDim2.fromOffset(140, 54), Enum.Font.GothamBold, Enum.TextXAlignment.Right)
+			else
+				button(rr, "Contratar " .. fmt(Config.CashierCost), moneyColor(Config.CashierCost), UDim2.new(1, -176, 0.5, -17), UDim2.fromOffset(166, 34), function()
+					act("hireCashier", i)
+				end, 13)
+			end
+		end
+	end
+	header("📦 Repositores (" .. S.restockers .. "/" .. #Config.RestockerCost .. ")")
+	local rr = rowFrame(60)
+	text(rr, "Abastecem prateleiras com pouco produto", 14, T.text, UDim2.fromOffset(12, 6), UDim2.new(1, -200, 0, 20), Enum.Font.GothamBold)
+	text(rr, "Usam o estoque do armazém sozinhos", 12, T.sub, UDim2.fromOffset(12, 32), UDim2.new(1, -200, 0, 18))
+	local cost = Config.RestockerCost[S.restockers + 1]
+	if cost then
+		button(rr, "Contratar " .. fmt(cost), moneyColor(cost), UDim2.new(1, -176, 0.5, -17), UDim2.fromOffset(166, 34), function() act("hireRestocker") end, 13)
+	else
+		text(rr, "MÁXIMO", 15, T.yellow, UDim2.new(1, -110, 0, 0), UDim2.fromOffset(100, 60), Enum.Font.GothamBlack, Enum.TextXAlignment.Center)
+	end
+end
+
+function tabs.loja()
+	header("📊 Resumo da loja")
+	local lvl = Config.PlayerLevel(S.sales)
+	local function stat(label, value)
+		local r = rowFrame(38)
+		text(r, label, 15, T.sub, UDim2.fromOffset(12, 0), UDim2.new(0.5, 0, 1, 0))
+		text(r, value, 16, T.text, UDim2.new(0.5, 0, 0, 0), UDim2.new(0.5, -12, 1, 0), Enum.Font.GothamBlack, Enum.TextXAlignment.Right)
+	end
+	stat("Nível da loja", tostring(lvl))
+	stat("Vendas totais", fmt(S.sales))
+	stat("Clientes atendidos", tostring(S.served))
+	stat("Reputação", math.floor(S.rep) .. "%")
+	stat("Tamanho da loja", S.level .. " / " .. Config.MaxLevel)
+	stat("Caixa por atendimento", string.format("%.1fs", Config.ScanTime(S.upg.speed)))
+	local r = rowFrame(54)
+	text(r, S.open and "A loja está ABERTA" or "A loja está FECHADA", 15, T.text, UDim2.fromOffset(12, 0), UDim2.new(0.5, 0, 1, 0), Enum.Font.GothamBold)
+	button(r, S.open and "Fechar loja" or "Abrir loja", S.open and T.red or T.green, UDim2.new(1, -146, 0.5, -17), UDim2.fromOffset(136, 34), function()
+		act("toggleOpen")
+	end, 14)
+end
+
+local function renderTab()
+	if not S then return end
+	local pos = content.CanvasPosition
+	for _, ch in ipairs(content:GetChildren()) do
+		if ch:IsA("GuiObject") then ch:Destroy() end
+	end
+	order = 0
+	tabs[currentTab]()
+	for id, b in pairs(tabButtons) do
+		b.BackgroundColor3 = (id == currentTab) and T.blue or T.gray
+	end
+	for _, t in ipairs(TABS) do
+		if t.id == currentTab then winTitle.Text = t.label end
+	end
+	content.CanvasPosition = pos
+end
+
+for _, t in ipairs(TABS) do
+	local b = button(tabBar, t.label, T.gray, nil, UDim2.new(0.2, -5, 1, 0), function()
+		currentTab = t.id
+		content.CanvasPosition = Vector2.new(0, 0)
+		renderTab()
+	end, 13)
+	tabButtons[t.id] = b
+end
+
+local closeBtn = button(window, "✕", T.red, UDim2.new(1, -46, 0, 8), UDim2.fromOffset(34, 30), nil, 16)
+
+-- ===== Painel de prateleira =====
+local unitWin = new("Frame", {Name = "PainelPrateleira", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52),
+	Size = UDim2.fromOffset(600, 340), BackgroundColor3 = T.bg, Visible = false, ZIndex = 10}, root)
+corner(unitWin, 16)
+stroke(unitWin, Color3.new(1, 1, 1), 2, 0.8)
+local unitScale = new("UIScale", {Scale = 1}, unitWin)
+local unitTitle = text(unitWin, "Prateleira", 21, T.text, UDim2.fromOffset(16, 8), UDim2.new(1, -80, 0, 30), Enum.Font.GothamBlack)
+local unitList = new("ScrollingFrame", {BackgroundColor3 = T.panel, Position = UDim2.fromOffset(12, 46), Size = UDim2.fromOffset(250, 282),
+	BorderSizePixel = 0, ScrollBarThickness = 5, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new()}, unitWin)
+corner(unitList, 12)
+new("UIListLayout", {Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder}, unitList)
+new("UIPadding", {PaddingTop = UDim.new(0, 6), PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 10), PaddingBottom = UDim.new(0, 6)}, unitList)
+local detail = new("Frame", {BackgroundColor3 = T.panel, Position = UDim2.fromOffset(272, 46), Size = UDim2.fromOffset(316, 282), BorderSizePixel = 0}, unitWin)
+corner(detail, 12)
+local unitClose = button(unitWin, "✕", T.red, UDim2.new(1, -46, 0, 8), UDim2.fromOffset(34, 30), nil, 16)
+
+local selectedUnit = nil
+
+local function renderUnit()
+	if not S or not selectedUnit then return end
+	local u = S.units[selectedUnit]
+	local def = Config.SlotById[selectedUnit]
+	if not u then
+		unitWin.Visible = false
+		return
+	end
+	unitTitle.Text = ((def.kind == "fridge") and "❄ Geladeira " or "🧺 Prateleira ") .. selectedUnit .. " • " .. Config.TierNames[u.tier]
+	local pos = unitList.CanvasPosition
+	for _, ch in ipairs(unitList:GetChildren()) do
+		if ch:IsA("GuiObject") then ch:Destroy() end
+	end
+	local i = 0
+	for _, p in ipairs(Config.Products) do
+		if p.fridge == (def.kind == "fridge") and Config.IsUnlocked(S, p.id) then
+			i = i + 1
+			local sel = (u.product == p.id)
+			local b = button(unitList, p.icon .. "  " .. p.name .. "  (" .. (S.stock[p.id] or 0) .. ")", sel and T.blue or T.row, nil,
+				UDim2.new(1, 0, 0, 36), function()
+					act("setUnitProduct", selectedUnit, p.id)
+				end, 14)
+			b.LayoutOrder = i
+			b.TextXAlignment = Enum.TextXAlignment.Left
+			new("UIPadding", {PaddingLeft = UDim.new(0, 10)}, b)
+		end
+	end
+	unitList.CanvasPosition = pos
+
+	for _, ch in ipairs(detail:GetChildren()) do
+		if ch:IsA("GuiObject") then ch:Destroy() end
+	end
+	local p = u.product and Config.ById[u.product]
+	local cap = Config.TierCap[u.tier]
+	if not p then
+		text(detail, "Escolha um produto na lista ao lado para colocar nesta unidade.", 15, T.sub, UDim2.fromOffset(14, 14), UDim2.new(1, -28, 0, 60), Enum.Font.GothamMedium).TextWrapped = true
+	else
+		text(detail, p.icon .. " " .. p.name, 24, T.text, UDim2.fromOffset(14, 8), UDim2.new(1, -28, 0, 32), Enum.Font.GothamBlack)
+		text(detail, "Custo " .. fmt(p.cost) .. " • Preço sugerido " .. fmt(p.price), 12, T.sub, UDim2.fromOffset(14, 40), UDim2.new(1, -28, 0, 16))
+		-- preco
+		local step = math.max(1, math.ceil(p.price * 0.05))
+		text(detail, "Preço de venda", 13, T.sub, UDim2.fromOffset(14, 66), UDim2.new(1, -28, 0, 16), Enum.Font.GothamBold)
+		button(detail, "−", T.gray, UDim2.fromOffset(14, 86), UDim2.fromOffset(46, 38), function() act("setPrice", selectedUnit, u.price - step) end, 22)
+		text(detail, fmt(u.price), 22, T.green, UDim2.fromOffset(66, 86), UDim2.fromOffset(120, 38), Enum.Font.GothamBlack, Enum.TextXAlignment.Center)
+		button(detail, "+", T.gray, UDim2.fromOffset(192, 86), UDim2.fromOffset(46, 38), function() act("setPrice", selectedUnit, u.price + step) end, 22)
+		local profit = u.price - p.cost
+		local ratio = u.price / p.price
+		local hint = (ratio > 1.35) and "⚠ Caro: poucos clientes vão comprar" or ((ratio < 0.85) and "Barato: vende mais, lucra menos" or "Preço equilibrado")
+		text(detail, "Lucro por unidade: " .. fmt(profit) .. "  •  " .. hint, 11, T.sub, UDim2.fromOffset(14, 128), UDim2.new(1, -28, 0, 16))
+		-- estoque
+		text(detail, "Na unidade: " .. u.qty .. " / " .. cap .. "    No armazém: " .. (S.stock[p.id] or 0), 13, T.text, UDim2.fromOffset(14, 152), UDim2.new(1, -28, 0, 18), Enum.Font.GothamBold)
+		local r = u.qty / cap
+		bar(detail, UDim2.fromOffset(14, 174), UDim2.new(1, -28, 0, 12), r, (r > 0.5) and T.green or ((r > 0.2) and T.yellow or T.red))
+		button(detail, "Abastecer", T.green, UDim2.fromOffset(14, 198), UDim2.fromOffset(142, 36), function() act("restock", selectedUnit) end, 14)
+		button(detail, "Esvaziar", T.gray, UDim2.fromOffset(160, 198), UDim2.fromOffset(142, 36), function() act("emptyUnit", selectedUnit) end, 14)
+	end
+	local up = Config.TierCost(def.kind, u.tier)
+	if up then
+		button(detail, "⬆ Melhorar: " .. fmt(up) .. " (cap. " .. Config.TierCap[u.tier + 1] .. ")", moneyColor(up), UDim2.fromOffset(14, 240), UDim2.new(1, -28, 0, 32), function()
+			act("upgradeUnit", selectedUnit)
+		end, 13)
+	else
+		text(detail, "★ Nível máximo", 14, T.yellow, UDim2.fromOffset(14, 240), UDim2.new(1, -28, 0, 32), Enum.Font.GothamBlack, Enum.TextXAlignment.Center)
+	end
+end
+
+-- ===== Barra inferior =====
+local bottom = new("Frame", {BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -10),
+	Size = UDim2.fromOffset(540, 52)}, root)
+new("UIListLayout", {FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), HorizontalAlignment = Enum.HorizontalAlignment.Center}, bottom)
+
+-- ===== Abrir / fechar =====
+local activeWindow = nil -- "main" | "unit"
+
+local function popIn(frame, sc)
+	frame.Visible = true
+	sc.Scale = 0.85
+	TweenService:Create(sc, TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Scale = 1}):Play()
+end
+
+local function setBottom(visible)
+	bottom.Visible = visible
+end
+
+local function closeAll()
+	window.Visible = false
+	unitWin.Visible = false
+	activeWindow = nil
+	selectedUnit = nil
+	setBottom(true)
+end
+
+local function openMain(tab)
+	if not S then return end
+	unitWin.Visible = false
+	currentTab = tab or currentTab
+	content.CanvasPosition = Vector2.new(0, 0)
+	renderTab()
+	if not window.Visible then popIn(window, winScale) end
+	activeWindow = "main"
+	setBottom(false)
+end
+
+local function openUnit(id)
+	if not S or not S.units[id] then return end
+	window.Visible = false
+	selectedUnit = id
+	renderUnit()
+	if not unitWin.Visible then popIn(unitWin, unitScale) end
+	activeWindow = "unit"
+	setBottom(false)
+end
+
+closeBtn.Activated:Connect(closeAll)
+unitClose.Activated:Connect(closeAll)
+
+for _, t in ipairs({
+	{"atacado", "🛒", "Atacado"}, {"estoque", "📦", "Estoque"}, {"melhorias", "⬆", "Melhorias"}, {"equipe", "👥", "Equipe"}, {"loja", "🏪", "Loja"},
+}) do
+	button(bottom, t[2] .. " " .. t[3], T.blue, nil, UDim2.fromOffset(100, 46), function() openMain(t[1]) end, 14)
+end
+
+-- evento local para botao "Editar" da aba Estoque
+local localEvent = Instance.new("BindableEvent")
+localEvent.Name = "OpenUnitLocal"
+localEvent.Parent = Remotes
+localEvent.Event:Connect(openUnit)
+
+-- ===== Estado =====
+local lastMoney = nil
+local renderPending = false
+local function refreshHud()
+	moneyLbl.Text = fmt(S.money)
+	if lastMoney and S.money > lastMoney then
+		moneyLbl.TextColor3 = Color3.new(1, 1, 1)
+		TweenService:Create(moneyLbl, TweenInfo.new(0.5), {TextColor3 = T.green}):Play()
+	end
+	lastMoney = S.money
+	local lvl = Config.PlayerLevel(S.sales)
+	lvlLbl.Text = "⭐ Nível " .. lvl
+	local a, b = Config.LevelNeed(lvl), Config.LevelNeed(lvl + 1)
+	TweenService:Create(xpFill, TweenInfo.new(0.3), {Size = UDim2.fromScale(math.clamp((S.sales - a) / (b - a), 0, 1), 1)}):Play()
+	repLbl.Text = "👍 Reputação " .. math.floor(S.rep) .. "%"
+	openBtn.Text = S.open and "ABERTA" or "FECHADA"
+	openBtn.BackgroundColor3 = S.open and T.green or T.red
+end
+
+local function scheduleRender()
+	if renderPending then return end
+	renderPending = true
+	task.delay(0.25, function()
+		renderPending = false
+		if holdT > 0 and os.clock() - holdT < 1.2 then
+			scheduleRender()
+			return
+		end
+		if window.Visible then renderTab() end
+		if unitWin.Visible then renderUnit() end
+	end)
+end
+
+Remotes:WaitForChild("State").OnClientEvent:Connect(function(state)
+	S = state
+	refreshHud()
+	scheduleRender()
+end)
+
+Remotes:WaitForChild("Notify").OnClientEvent:Connect(function(msg, good)
+	toast(msg, good)
+end)
+
+Remotes:WaitForChild("OpenUnit").OnClientEvent:Connect(openUnit)
+Remotes:WaitForChild("OpenWindow").OnClientEvent:Connect(openMain)
+
+-- ===== Popups de dinheiro no mundo =====
+Remotes:WaitForChild("Popup").OnClientEvent:Connect(function(pos, str)
+	local part = Instance.new("Part")
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.Transparency = 1
+	part.Size = Vector3.new(1, 1, 1)
+	part.Position = pos
+	part.Parent = workspace
+	local bb = Instance.new("BillboardGui")
+	bb.Size = UDim2.fromOffset(200, 50)
+	bb.StudsOffset = Vector3.new(0, 0, 0)
+	bb.AlwaysOnTop = true
+	bb.Adornee = part
+	bb.Parent = part
+	local l = Instance.new("TextLabel")
+	l.Size = UDim2.fromScale(1, 1)
+	l.BackgroundTransparency = 1
+	l.Text = str
+	l.TextColor3 = T.green
+	l.TextStrokeTransparency = 0.3
+	l.Font = Enum.Font.GothamBlack
+	l.TextScaled = true
+	l.Parent = bb
+	TweenService:Create(bb, TweenInfo.new(1.4, Enum.EasingStyle.Quad), {StudsOffset = Vector3.new(0, 5, 0)}):Play()
+	TweenService:Create(l, TweenInfo.new(1.4), {TextTransparency = 1, TextStrokeTransparency = 1}):Play()
+	Debris:AddItem(part, 1.6)
+	ding:Play()
+end)
+
+-- pede o estado inicial (caso o evento tenha sido enviado antes do cliente carregar)
+task.spawn(function()
+	while not S do
+		pcall(function()
+			Remotes.Action:InvokeServer("sync")
+		end)
+		task.wait(1)
+	end
+end)
+]]></ProtectedString></Properties></Item>
+</Item>
+</Item>
+<Item class="StarterCharacterScripts" referent="RBX31"><Properties><string name="Name">StarterCharacterScripts</string></Properties></Item>
+</Item>
+<Item class="StarterGui" referent="RBX33"><Properties><string name="Name">StarterGui</string><bool name="ShowDevelopmentGui">true</bool></Properties></Item>
+</roblox>
